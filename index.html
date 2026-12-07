@@ -48,16 +48,30 @@ main { padding: 23px clamp(19px, 4.1vw, 66px) 55px; width: 100%; max-width: 1540
 .mast { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 48px; margin-bottom: 16px; }
 .mast > span, .eyebrow { color: var(--green); font-size: 12px; letter-spacing: .13em; font-weight: 750; }
 .mast .action { flex: none; }
-.rules { width: min(690px, calc(100% - 28px)); max-height: calc(100% - 32px); padding: 0; border: 1px solid var(--line); border-radius: 16px; color: var(--ink); background: var(--surface); box-shadow: 0 18px 64px #182d2852; overflow: auto; }
-.rules::backdrop { background: #172e2799; }
-.rules-header { position: sticky; top: 0; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 16px clamp(15px, 4vw, 26px); background: var(--surface); border-bottom: 1px solid var(--line); }
-.rules-body { padding: 0 clamp(15px, 4vw, 26px) 10px; font-size: 14px; }
-.rules-list { padding-inline-start: 22px; margin: 0; }
-.rules-list li { padding: 9px 0 9px 4px; }
-.rules-list li + li { border-top: 1px solid var(--line); }
-.rules-list li::marker { color: var(--green); font-weight: 750; }
-.rules-list h3 { font-size: 15px; }
-.rules-list p { margin: 4px 0; }
+.rules { width: min(940px, calc(100% - 24px)); max-height: calc(100% - 28px); padding: 0; border: 1px solid var(--line); border-radius: 18px; color: var(--ink); background: var(--paper); box-shadow: 0 22px 70px #182d2859; overflow: auto; }
+.rules::backdrop { background: #172e27a6; }
+.rules-header { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 16px clamp(15px, 3.5vw, 28px); background: var(--deep); color: #f9fcf2; border-bottom: 1px solid #2d4a3d; }
+.rules-header h2 { color: #fbfff4; font-size: clamp(20px, 2.6vw, 26px); }
+.rules-header .action { background: var(--accent); border-color: var(--accent); color: var(--deep); font-weight: 800; }
+.rules-body { padding: 18px clamp(14px, 3.5vw, 26px) 24px; font-size: 14px; display: grid; gap: 14px; }
+.rules-lead { margin: 0; padding: 12px 15px; border-radius: 12px; background: var(--soft); color: var(--ink); border: 1px solid #c9d9b8; line-height: 1.55; }
+.guide-toc { display: flex; flex-wrap: wrap; gap: 6px; }
+.guide-toc a { text-decoration: none; font-size: 12px; font-weight: 750; padding: 5px 10px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); color: var(--green); }
+.guide-toc a:hover { background: var(--soft); border-color: #9cb58c; }
+.rules-steps { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.rule-card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 16px; align-items: center; padding: 18px; border-radius: 15px; background: var(--surface); border: 1px solid var(--line); }
+.rule-copy { display: grid; gap: 8px; }
+.rule-badge { display: inline-block; width: fit-content; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; padding: 3px 9px; border-radius: 999px; background: var(--soft); color: var(--green); }
+.rule-copy h3 { font-size: 17px; color: var(--ink); line-height: 1.3; }
+.rule-points { margin: 0; padding-left: 18px; display: grid; gap: 6px; color: #243a33; line-height: 1.5; font-size: 13.5px; }
+.rule-points li::marker { color: var(--green); font-weight: 750; }
+.rule-tip { margin: 2px 0 0; padding: 8px 11px; border-radius: 9px; background: var(--warm); color: #5a4214; font-size: 12.5px; line-height: 1.45; font-weight: 600; }
+.rule-fig { margin: 0; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: #f7f9f3; }
+.rule-fig svg { display: block; width: 100%; height: auto; }
+.rule-fig figcaption { padding: 7px 10px; font-size: 12px; color: var(--muted); background: #eef2e8; border-top: 1px solid var(--line); text-align: center; font-weight: 650; }
+@media (max-width: 760px) {
+  .rule-card { grid-template-columns: 1fr; padding: 14px; }
+}
 .hero { position: relative; isolation: isolate; overflow: hidden; background: var(--deep); color: #fbfff4; padding: clamp(23px, 4vw, 46px); border-radius: 20px; }
 .hero::before { content: ""; position: absolute; z-index: -1; inset: 0 0 0 auto; width: 48%; background: repeating-radial-gradient(ellipse at 115% 115%, transparent 0 15px, #c7e28c2b 16px 17px, transparent 18px 25px); mask-image: linear-gradient(to right, transparent, black); }
 .hero .eyebrow { color: var(--accent); }
@@ -211,7 +225,7 @@ button, .button { border-radius: 9px; }
       <div class="mast-actions">
         <button type="button" class="action" id="mast-export" title="Tải bản sao toàn bộ tiến độ, audio và PDF">Sao lưu</button>
         <button type="button" class="action" id="mast-import" title="Khôi phục từ tệp sao lưu">Khôi phục</button>
-        <button type="button" class="action" id="open-rules" aria-haspopup="dialog">Quy định sử dụng</button>
+        <button type="button" class="action primary" id="open-rules" aria-haspopup="dialog">Hướng dẫn &amp; Quy định</button>
       </div>
       <input type="file" id="backup-file" accept="application/json,.json" hidden>
     </div>
@@ -222,39 +236,279 @@ button, .button { border-radius: 9px; }
 </div>
 <dialog id="rules" class="rules" aria-labelledby="rules-title" aria-describedby="rules-intro">
   <header class="rules-header">
-    <h2 id="rules-title">Quy định sử dụng</h2>
-    <form method="dialog"><button class="action" autofocus>Đóng</button></form>
+    <h2 id="rules-title">Hướng dẫn sử dụng &amp; Quy định nộp bài</h2>
+    <form method="dialog"><button class="action" autofocus>Đóng hướng dẫn</button></form>
   </header>
   <div class="rules-body">
-    <p id="rules-intro">Em tự luyện theo unit và nộp bài qua kênh của lớp. Thầy nghe bản thu và gửi góp ý để em sửa ở lượt sau.</p>
-    <ol class="rules-list">
-      <li>
-        <h3>Chọn unit theo lịch</h3>
-        <p>Mỗi unit có 4 đoạn Shadowing, 10 collocation và 5 câu IELTS Speaking Part 3. Em có thể quay lại unit cũ để hoàn tất lượt sửa còn chờ.</p>
+    <p id="rules-intro" class="rules-lead"><strong>Quy trình chuẩn của lớp IELTS Speaking Retake:</strong> Em tự luyện từng Unit theo đúng lịch → Thu âm &amp; tải <strong>Gói chấm ZIP</strong> gửi qua kênh của lớp → Nhận <strong>file PDF góp ý của thầy</strong> gắn vào đúng lượt để mở khóa lượt sửa tiếp theo.</p>
+    <nav class="guide-toc" aria-label="Mục lục hướng dẫn nhanh">
+      <a href="#step-1">1. Chọn Unit</a>
+      <a href="#step-2">2. Thu Shadowing</a>
+      <a href="#step-3">3. Mở khóa Game</a>
+      <a href="#step-4">4. Ba lượt Part 3</a>
+      <a href="#step-5">5. Nộp ZIP &amp; gắn PDF</a>
+      <a href="#step-6">6. Kết hợp AI</a>
+      <a href="#step-7">7. Micro &amp; Sao lưu</a>
+    </nav>
+    <ol class="rules-steps">
+      <li class="rule-card" id="step-1">
+        <div class="rule-copy">
+          <span class="rule-badge">Bước 01 · Lộ trình 10 Unit</span>
+          <h3>Chọn Unit theo lịch &amp; Chuyển giữa 2 phần học</h3>
+          <ul class="rule-points">
+            <li><strong>① Cột Lộ trình ôn (bên trái / thanh trượt trên điện thoại):</strong> Trang tự động mở đúng Unit của ngày hôm nay. Em vẫn có thể bấm về Unit cũ bất cứ lúc nào để nộp nốt lượt sửa còn chờ PDF.</li>
+            <li><strong>② Hai ô Tiến độ tổng:</strong> Theo dõi nhanh đã gửi đủ <strong>1/1 bản ghi Shadowing</strong> và <strong>5/5 câu Part 3 (đủ 3 lượt PDF)</strong> hay chưa.</li>
+            <li><strong>③ Hai tab bài tập:</strong> Bấm chuyển qua lại giữa <strong>Shadowing</strong> (4 bài đọc thành tiếng) và <strong>IELTS Part 3</strong> (2 game collocation + 5 câu hỏi).</li>
+          </ul>
+        </div>
+        <figure class="rule-fig">
+          <svg viewBox="0 0 520 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Minh họa giao diện chọn Unit và 2 tab học">
+            <rect width="520" height="230" fill="#f4f6ef"/>
+            <rect x="12" y="12" width="136" height="206" rx="12" fill="#172e27"/>
+            <rect x="24" y="24" width="26" height="26" rx="7" fill="#d4ee9a"/><text x="37" y="42" text-anchor="middle" fill="#172e27" font-size="15" font-weight="800" font-family="Georgia,serif">H</text>
+            <text x="58" y="37" fill="#f9fcf2" font-size="11" font-weight="800" font-family="sans-serif">HINI</text>
+            <text x="58" y="49" fill="#c6d6cb" font-size="9" font-family="sans-serif">Speaking Studio</text>
+            <rect x="20" y="66" width="120" height="36" rx="8" fill="#294438" stroke="#3d574a"/>
+            <rect x="26" y="73" width="22" height="22" rx="5" fill="#d4ee9a"/><text x="37" y="88" text-anchor="middle" fill="#172e27" font-size="10" font-weight="800" font-family="sans-serif">01</text>
+            <text x="54" y="82" fill="#fff" font-size="9.5" font-weight="700" font-family="sans-serif">Du lịch &amp; di chuyển</text>
+            <text x="54" y="94" fill="#c6d6cb" font-size="8.5" font-family="sans-serif">07–09/12</text>
+            <rect x="20" y="108" width="120" height="34" rx="8" fill="transparent"/>
+            <rect x="26" y="114" width="22" height="22" rx="5" fill="#385347"/><text x="37" y="129" text-anchor="middle" fill="#fff" font-size="10" font-weight="700" font-family="sans-serif">02</text>
+            <text x="54" y="124" fill="#e2ece4" font-size="9.5" font-family="sans-serif">Phim &amp; giải trí</text>
+            <text x="54" y="135" fill="#9ab0a3" font-size="8.5" font-family="sans-serif">10–13/12</text>
+            <text x="24" y="182" fill="#c6d6cb" font-size="8.5" font-weight="700" font-family="sans-serif">NGÀY THI LẠI</text>
+            <text x="24" y="201" fill="#d4ee9a" font-size="16" font-weight="700" font-family="Georgia,serif">09.01.2027</text>
+            <circle cx="134" cy="84" r="10" fill="#c93b2b"/><text x="134" y="88" text-anchor="middle" fill="#fff" font-size="10" font-weight="800" font-family="sans-serif">1</text>
+            <rect x="160" y="12" width="348" height="62" rx="12" fill="#172e27"/>
+            <text x="176" y="32" fill="#d4ee9a" font-size="9" font-weight="700" font-family="sans-serif">UNIT 1 / 07–09/12</text>
+            <text x="176" y="56" fill="#fff" font-size="19" font-family="Georgia,serif">Du lịch &amp; di chuyển</text>
+            <rect x="160" y="84" width="168" height="52" rx="10" fill="#fffefa" stroke="#d8e1d8"/>
+            <text x="172" y="102" fill="#172b26" font-size="10.5" font-weight="700" font-family="sans-serif">Shadowing</text>
+            <text x="172" y="116" fill="#4b6258" font-size="9.5" font-family="sans-serif">1/1 bản ghi liền mạch</text>
+            <rect x="172" y="123" width="144" height="5" rx="3" fill="#547744"/>
+            <rect x="338" y="84" width="170" height="52" rx="10" fill="#fffefa" stroke="#d8e1d8"/>
+            <text x="350" y="102" fill="#172b26" font-size="10.5" font-weight="700" font-family="sans-serif">IELTS Speaking Part 3</text>
+            <text x="350" y="116" fill="#4b6258" font-size="9.5" font-family="sans-serif">2/5 câu đủ 3 lượt góp ý</text>
+            <rect x="350" y="123" width="146" height="5" rx="3" fill="#e4eae0"/><rect x="350" y="123" width="60" height="5" rx="3" fill="#547744"/>
+            <circle cx="494" cy="96" r="10" fill="#c93b2b"/><text x="494" y="100" text-anchor="middle" fill="#fff" font-size="10" font-weight="800" font-family="sans-serif">2</text>
+            <line x1="160" y1="172" x2="508" y2="172" stroke="#d8e1d8"/>
+            <text x="172" y="162" fill="#172b26" font-size="11.5" font-weight="800" font-family="sans-serif">Shadowing</text>
+            <line x1="160" y1="172" x2="246" y2="172" stroke="#264c39" stroke-width="3"/>
+            <text x="268" y="162" fill="#4b6258" font-size="11.5" font-weight="700" font-family="sans-serif">IELTS Part 3</text>
+            <circle cx="352" cy="158" r="10" fill="#c93b2b"/><text x="352" y="162" text-anchor="middle" fill="#fff" font-size="10" font-weight="800" font-family="sans-serif">3</text>
+            <rect x="160" y="182" width="348" height="36" rx="9" fill="#e8f0da" stroke="#c5d6af"/>
+            <text x="174" y="204" fill="#172b26" font-size="11" font-weight="700" font-family="sans-serif">SH-U01 · Bốn bài đọc · Một bản ghi →</text>
+          </svg>
+          <figcaption>Chọn Unit ở cột trái (1), xem tiến độ (2) và chuyển giữa Shadowing / Part 3 (3)</figcaption>
+        </figure>
       </li>
-      <li>
-        <h3>Shadowing · Một bản ghi cho cả 4 đoạn</h3>
-        <p>Nghe mẫu từng đoạn, nói đuổi theo và chú ý cách ngắt cụm, nhấn từ. Khi thu bài nộp, tắt audio mẫu, đọc đủ Bài 1 đến Bài 4 theo thứ tự và nghỉ khoảng 2 giây giữa các bài. Chỉ bấm dừng sau khi đọc hết Bài 4.</p>
+
+      <li class="rule-card" id="step-2">
+        <div class="rule-copy">
+          <span class="rule-badge">Bước 02 · Phần Shadowing</span>
+          <h3>Thu 1 bản ghi duy nhất đọc liền mạch cả 4 bài</h3>
+          <ul class="rule-points">
+            <li><strong>① Luyện nháp từng bài trước:</strong> Mở <em>Bốn bài đọc · Một bản ghi</em>, nghe giọng mẫu Daniel ở từng bài. Dùng nút <strong>↺ Lùi 5 giây</strong>, chỉnh tốc độ <strong>0,9× / 0,8×</strong> và bấm <strong>Chuẩn bị 45 giây</strong> để tập ngắt cụm, nhấn từ.</li>
+            <li><strong>② Bấm “Bắt đầu ghi âm” ở khung trên cùng:</strong> Tắt audio mẫu trước khi thu. Khi đang thu, khung điều khiển sẽ <strong>ghim cố định ở đầu màn hình</strong> kèm đồng hồ và thanh tín hiệu <strong>Mic</strong> màu xanh để em yên tâm cuộn đọc xuống dưới.</li>
+            <li><strong>③ Đọc liền Bài 1 → Bài 4:</strong> Đọc hết Bài 1, nghỉ khoảng <strong>2 giây</strong> rồi đọc tiếp Bài 2, Bài 3, Bài 4. <strong>Chỉ bấm “Dừng và lưu audio” sau khi đã đọc xong Bài 4.</strong></li>
+          </ul>
+          <p class="rule-tip">⚠️ Không thu rời từng bài lẻ — 1 tệp nộp của Shadowing phải chứa đủ cả 4 đoạn theo thứ tự.</p>
+        </div>
+        <figure class="rule-fig">
+          <svg viewBox="0 0 520 235" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Minh họa thu âm liền mạch 4 đoạn Shadowing">
+            <rect width="520" height="235" fill="#f4f6ef"/>
+            <rect x="16" y="12" width="488" height="68" rx="13" fill="#fffefa" stroke="#264c39" stroke-width="2"/>
+            <text x="32" y="33" fill="#172b26" font-size="12" font-weight="800" font-family="sans-serif">Bản ghi cả 4 bài (Đang ghim trên đầu màn hình)</text>
+            <rect x="32" y="43" width="142" height="28" rx="8" fill="#264c39"/>
+            <text x="103" y="61" text-anchor="middle" fill="#fff" font-size="11" font-weight="700" font-family="sans-serif">⏹ Dừng và lưu audio</text>
+            <text x="190" y="62" fill="#172b26" font-size="14" font-weight="800" font-family="monospace">01:48</text>
+            <text x="246" y="61" fill="#264c39" font-size="11" font-weight="700" font-family="sans-serif">Mic</text>
+            <rect x="272" y="53" width="76" height="8" rx="4" fill="#dde6d8"/><rect x="272" y="53" width="54" height="8" rx="4" fill="#3e8a45"/>
+            <circle cx="484" cy="30" r="10" fill="#c93b2b"/><text x="484" y="34" text-anchor="middle" fill="#fff" font-size="10" font-weight="800" font-family="sans-serif">2</text>
+            <rect x="16" y="90" width="488" height="82" rx="12" fill="#fffefa" stroke="#d8e1d8"/>
+            <text x="32" y="108" fill="#264c39" font-size="9.5" font-weight="800" font-family="sans-serif">BÀI 1 / 4 · Weekend rail service</text>
+            <text x="32" y="126" fill="#172b26" font-size="11.5" font-family="Georgia,serif">Good morning, passengers. The nine fifteen train to Brookfield...</text>
+            <rect x="32" y="138" width="92" height="24" rx="7" fill="#fffefa" stroke="#b6c5b8"/><text x="78" y="154" text-anchor="middle" fill="#264c39" font-size="10" font-weight="700" font-family="sans-serif">↺ Lùi 5 giây</text>
+            <rect x="132" y="138" width="108" height="24" rx="7" fill="#fffefa" stroke="#b6c5b8"/><text x="186" y="154" text-anchor="middle" fill="#264c39" font-size="10" font-weight="700" font-family="sans-serif">Vừa · 0,9× ▾</text>
+            <rect x="248" y="138" width="118" height="24" rx="7" fill="#fffefa" stroke="#b6c5b8"/><text x="307" y="154" text-anchor="middle" fill="#264c39" font-size="10" font-weight="700" font-family="sans-serif">Chuẩn bị 45 giây</text>
+            <circle cx="384" cy="150" r="10" fill="#c93b2b"/><text x="384" y="154" text-anchor="middle" fill="#fff" font-size="10" font-weight="800" font-family="sans-serif">1</text>
+            <rect x="16" y="180" width="488" height="42" rx="10" fill="#e8f0da" stroke="#c5d6af"/>
+            <text x="260" y="205" text-anchor="middle" fill="#172b26" font-size="11" font-weight="700" font-family="sans-serif">③ Cuộn đọc tiếp Bài 1 ➔ nghỉ 2s ➔ Bài 2 ➔ nghỉ 2s ➔ Bài 3 ➔ nghỉ 2s ➔ Bài 4</text>
+          </svg>
+          <figcaption>Luyện mẫu trước (1), bấm ghi âm &amp; nhìn vạch Mic (2), cuộn đọc liền 4 bài (3)</figcaption>
+        </figure>
       </li>
-      <li>
-        <h3>Part 3 · Làm hai game trước khi ghi âm</h3>
-        <p>Gõ nghĩa tiếng Việt của 10 cụm ở Game 1, rồi dịch 10 câu Việt sang tiếng Anh ở Game 2. Bấm <strong>Kiểm tra và lưu</strong> để lưu phần đã làm. Nếu câu dịch khác câu mẫu, chỉ tự xác nhận khi câu đúng nghĩa và dùng đúng cụm gợi ý. Hoàn thành cả hai game một lần để mở ghi âm cho cả 5 câu của unit.</p>
+
+      <li class="rule-card" id="step-3">
+        <div class="rule-copy">
+          <span class="rule-badge">Bước 03 · Mở khóa Part 3</span>
+          <h3>Hoàn thành 2 Game Collocation trước khi thu âm</h3>
+          <ul class="rule-points">
+            <li><strong>① Game 1 (Điền nghĩa tiếng Việt):</strong> Bấm <strong>🔊 Nghe</strong> để nghe phát âm chuẩn của 10 cụm collocation, gõ nghĩa tiếng Việt rồi bấm <strong>Kiểm tra và lưu</strong>.</li>
+            <li><strong>② Game 2 (Dịch câu sang tiếng Anh):</strong> Dịch cả câu tiếng Việt sang tiếng Anh có sử dụng đúng <strong>Cụm gợi ý</strong> bên dưới.</li>
+            <li><strong>③ Đối chiếu linh hoạt:</strong> Nếu câu em viết hơi khác đáp án mẫu nhưng <strong>đúng ngữ pháp, đủ ý và có chứa cụm gợi ý</strong>, bấm nút <strong>Câu của em tương đương</strong> để hệ thống công nhận.</li>
+          </ul>
+          <p class="rule-tip">💡 Chỉ cần hoàn thành đủ 10/10 ở cả 2 game <strong>một lần duy nhất</strong> để mở khóa ghi âm cho toàn bộ 5 câu Part 3 của Unit đó.</p>
+        </div>
+        <figure class="rule-fig">
+          <svg viewBox="0 0 520 225" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Minh họa 2 game collocation mở khóa Part 3">
+            <rect width="520" height="225" fill="#f4f6ef"/>
+            <rect x="16" y="14" width="236" height="62" rx="11" fill="#fffefa" stroke="#d8e1d8"/>
+            <text x="28" y="34" fill="#172b26" font-size="11" font-weight="800" font-family="sans-serif">1. Điền nghĩa tiếng Việt</text>
+            <rect x="28" y="44" width="116" height="20" rx="10" fill="#e8f0da"/><text x="86" y="58" text-anchor="middle" fill="#2b4b25" font-size="9.5" font-weight="700" font-family="sans-serif">✓ 10/10 hoàn thành</text>
+            <rect x="268" y="14" width="236" height="62" rx="11" fill="#fffefa" stroke="#264c39" stroke-width="1.6"/>
+            <text x="280" y="34" fill="#172b26" font-size="11" font-weight="800" font-family="sans-serif">2. Dịch câu sang tiếng Anh</text>
+            <rect x="280" y="44" width="108" height="20" rx="10" fill="#f8eece"/><text x="334" y="58" text-anchor="middle" fill="#5b4419" font-size="9.5" font-weight="700" font-family="sans-serif">Đang làm · 9/10</text>
+            <rect x="16" y="88" width="488" height="124" rx="12" fill="#fffefa" stroke="#d8e1d8"/>
+            <text x="30" y="109" fill="#172b26" font-size="11.5" font-weight="700" font-family="sans-serif">1. Nhiều người đi du lịch để tạm nghỉ công việc.</text>
+            <text x="30" y="126" fill="#4b6258" font-size="10" font-family="sans-serif">Cụm gợi ý · <tspan fill="#264c39" font-weight="700">take a break from work</tspan></text>
+            <rect x="234" y="113" width="56" height="18" rx="5" fill="#e8f0da" stroke="#b6c5b8"/><text x="262" y="125" text-anchor="middle" fill="#264c39" font-size="9" font-weight="700" font-family="sans-serif">🔊 Nghe</text>
+            <rect x="30" y="135" width="460" height="30" rx="7" fill="#fffefa" stroke="#a8b9aa"/>
+            <text x="40" y="154" fill="#172b26" font-size="11" font-family="sans-serif">Many people travel to take a break from work and relax.</text>
+            <text x="30" y="184" fill="#4b6258" font-size="10" font-family="sans-serif">Câu mẫu · <tspan fill="#172b26" font-weight="700">Many people travel to take a break from work.</tspan></text>
+            <rect x="334" y="172" width="156" height="26" rx="7" fill="#fffefa" stroke="#264c39"/>
+            <text x="412" y="189" text-anchor="middle" fill="#264c39" font-size="10" font-weight="700" font-family="sans-serif">Câu của em tương đương</text>
+          </svg>
+          <figcaption>Nghe phát âm cụm từ, dịch câu dùng đúng cụm gợi ý &amp; bấm Kiểm tra để mở ghi âm</figcaption>
+        </figure>
       </li>
-      <li>
-        <h3>Part 3 · Nộp đủ ba lượt cho mỗi câu</h3>
-        <p>Lượt 1 em tự trả lời bằng tiếng Anh. Sau khi nhận góp ý, đọc PDF và áp dụng vào lượt 2. Làm tương tự với PDF lượt 2 để thu lượt 3. Gửi audio và gắn PDF của từng lượt vào đúng câu. Bài hiện <strong>Hoàn tất</strong> khi đã có đủ ba PDF.</p>
+
+      <li class="rule-card" id="step-4">
+        <div class="rule-copy">
+          <span class="rule-badge">Bước 04 · IELTS Part 3 (3 Lượt/câu)</span>
+          <h3>Quy trình 3 Lượt nói &amp; sửa bài theo PDF của Thầy</h3>
+          <ul class="rule-points">
+            <li><strong>① Lượt 1 (Trả lời lần đầu):</strong> Tự trả lời câu hỏi trong 30–60 giây (nêu ý chính → giải thích → ví dụ, áp dụng cụm từ gợi ý). Gửi bài &amp; gắn <strong>PDF góp ý Lượt 1</strong> để mở khóa Lượt 2.</li>
+            <li><strong>② Lượt 2 (Sửa theo PDF 1):</strong> Bấm <em>Mở PDF lượt 1</em> đọc kỹ nhận xét của thầy, khắc phục lỗi phát âm/ngữ pháp/ý tưởng rồi thu âm Lượt 2. Gắn <strong>PDF góp ý Lượt 2</strong> để mở khóa Lượt 3.</li>
+            <li><strong>③ Lượt 3 (Sửa theo PDF 2):</strong> Đọc PDF 2 để trau chuốt lần cuối, thu Lượt 3 và gắn <strong>PDF góp ý Lượt 3</strong> → Câu hỏi chuyển sang trạng thái xanh <strong>Hoàn tất · 3/3 PDF</strong>!</li>
+          </ul>
+        </div>
+        <figure class="rule-fig">
+          <svg viewBox="0 0 520 215" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Minh họa chu trình 3 lượt nói và sửa theo PDF">
+            <rect width="520" height="215" fill="#f4f6ef"/>
+            <rect x="16" y="24" width="146" height="166" rx="12" fill="#fffefa" stroke="#547744" stroke-width="1.8"/>
+            <rect x="28" y="36" width="76" height="20" rx="10" fill="#e8f0da"/><text x="66" y="50" text-anchor="middle" fill="#2b4b25" font-size="9.5" font-weight="800" font-family="sans-serif">✓ Có PDF 1</text>
+            <text x="28" y="76" fill="#172b26" font-size="12.5" font-weight="800" font-family="sans-serif">Lượt 1</text>
+            <text x="28" y="95" fill="#4b6258" font-size="10" font-family="sans-serif">1. Tự trả lời 30–60s</text>
+            <text x="28" y="113" fill="#4b6258" font-size="10" font-family="sans-serif">2. Nộp gói ZIP</text>
+            <text x="28" y="131" fill="#264c39" font-size="10" font-weight="700" font-family="sans-serif">3. Gắn PDF Lượt 1</text>
+            <rect x="28" y="148" width="122" height="26" rx="7" fill="#e8f0da"/><text x="89" y="165" text-anchor="middle" fill="#264c39" font-size="9.5" font-weight="800" font-family="sans-serif">Mở khóa Lượt 2 ➔</text>
+
+            <rect x="187" y="24" width="146" height="166" rx="12" fill="#fffefa" stroke="#264c39" stroke-width="1.8"/>
+            <rect x="199" y="36" width="76" height="20" rx="10" fill="#f8eece"/><text x="237" y="50" text-anchor="middle" fill="#5b4419" font-size="9.5" font-weight="800" font-family="sans-serif">Đang luyện</text>
+            <text x="199" y="76" fill="#172b26" font-size="12.5" font-weight="800" font-family="sans-serif">Lượt 2</text>
+            <text x="199" y="95" fill="#4b6258" font-size="10" font-family="sans-serif">1. Đọc kỹ PDF 1</text>
+            <text x="199" y="113" fill="#4b6258" font-size="10" font-family="sans-serif">2. Thu bản đã sửa</text>
+            <text x="199" y="131" fill="#264c39" font-size="10" font-weight="700" font-family="sans-serif">3. Gắn PDF Lượt 2</text>
+            <rect x="199" y="148" width="122" height="26" rx="7" fill="#264c39"/><text x="260" y="165" text-anchor="middle" fill="#fff" font-size="9.5" font-weight="800" font-family="sans-serif">Mở khóa Lượt 3 ➔</text>
+
+            <rect x="358" y="24" width="146" height="166" rx="12" fill="#edf1e8" stroke="#c8d3c5"/>
+            <rect x="370" y="36" width="68" height="20" rx="10" fill="#dde4d8"/><text x="404" y="50" text-anchor="middle" fill="#4b6258" font-size="9.5" font-weight="800" font-family="sans-serif">🔒 Chờ PDF 2</text>
+            <text x="370" y="76" fill="#172b26" font-size="12.5" font-weight="800" font-family="sans-serif">Lượt 3</text>
+            <text x="370" y="95" fill="#4b6258" font-size="10" font-family="sans-serif">1. Đọc kỹ PDF 2</text>
+            <text x="370" y="113" fill="#4b6258" font-size="10" font-family="sans-serif">2. Thu bản hoàn chỉnh</text>
+            <text x="370" y="131" fill="#4b6258" font-size="10" font-family="sans-serif">3. Gắn PDF Lượt 3</text>
+            <rect x="370" y="148" width="122" height="26" rx="7" fill="#d4ee9a"/><text x="431" y="165" text-anchor="middle" fill="#172e27" font-size="9.5" font-weight="800" font-family="sans-serif">★ Hoàn tất 3/3 PDF</text>
+          </svg>
+          <figcaption>Mỗi lượt sửa trực tiếp lỗi của lượt trước để nâng band thực chất qua 3 lần nói</figcaption>
+        </figure>
       </li>
-      <li>
-        <h3>Gửi bài và đính kèm PDF</h3>
-        <p>Nghe lại audio trước khi nộp. Bấm <strong>Tải gói chấm ZIP</strong>, gửi tệp qua kênh của lớp, rồi bấm <strong>Đánh dấu đã gửi</strong>. Khi nhận góp ý, vào đúng bài và lượt để chọn <strong>Đính kèm PDF của lượt này</strong>. Ví dụ, PDF cho lượt 2 của câu <strong>P3-1A1</strong> được gắn vào ô <strong>Lượt 2</strong> của chính câu đó.</p>
+
+      <li class="rule-card" id="step-5">
+        <div class="rule-copy">
+          <span class="rule-badge">Bước 05 · Nộp bài &amp; Đính kèm PDF</span>
+          <h3>Thao tác gửi gói chấm ZIP &amp; gắn đúng PDF từng lượt</h3>
+          <ul class="rule-points">
+            <li><strong>① Nghe kiểm tra trước khi gửi:</strong> Bấm phát lại thanh audio vừa thu để chắc chắn âm thanh rõ ràng, không bị mất đoạn cuối.</li>
+            <li><strong>② Tải gói chấm ZIP &amp; gửi cho thầy:</strong> Bấm <strong>Tải gói chấm ZIP</strong> (ví dụ <code>P3-1A1-luot-1-goi-cham.zip</code>), gửi tệp này qua kênh nộp bài của lớp.</li>
+            <li><strong>③ Bấm “Đánh dấu đã gửi”:</strong> Ngay lập tức khung <em>PDF góp ý</em> của lượt đó sẽ mở ra ở trạng thái <strong>Chờ PDF</strong>.</li>
+            <li><strong>④ Đính kèm đúng PDF khi thầy trả bài:</strong> Vào đúng mã câu (VD <code>P3-1A1</code>) và đúng ô Lượt vừa nộp, bấm <strong>Đính kèm PDF của lượt này</strong>. Nếu gắn nhầm tệp, bấm <strong>Xóa PDF</strong> hoặc <strong>Thay PDF</strong>.</li>
+          </ul>
+        </div>
+        <figure class="rule-fig">
+          <svg viewBox="0 0 520 225" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Minh họa nút Tải gói chấm ZIP và Đính kèm PDF">
+            <rect width="520" height="225" fill="#f4f6ef"/>
+            <rect x="16" y="14" width="488" height="198" rx="13" fill="#fffefa" stroke="#d8e1d8"/>
+            <text x="32" y="38" fill="#172b26" font-size="13" font-weight="800" font-family="sans-serif">Lượt 1 · Trả lời lần đầu (Câu P3-1A1)</text>
+            <rect x="32" y="48" width="290" height="26" rx="13" fill="#eef2e8" stroke="#cdd7cb"/>
+            <text x="48" y="65" fill="#172b26" font-size="10.5" font-weight="700" font-family="sans-serif">▶  0:00 / 0:46  ━━━━━━━━━━●────  🔊</text>
+            <circle cx="338" cy="61" r="9" fill="#c93b2b"/><text x="338" y="65" text-anchor="middle" fill="#fff" font-size="9.5" font-weight="800" font-family="sans-serif">1</text>
+            <rect x="32" y="84" width="122" height="28" rx="8" fill="#fffefa" stroke="#b6c5b8"/><text x="93" y="102" text-anchor="middle" fill="#264c39" font-size="10" font-weight="700" font-family="sans-serif">Tải gói chấm ZIP</text>
+            <circle cx="154" cy="84" r="9" fill="#c93b2b"/><text x="154" y="88" text-anchor="middle" fill="#fff" font-size="9.5" font-weight="800" font-family="sans-serif">2</text>
+            <rect x="168" y="84" width="122" height="28" rx="8" fill="#fffefa" stroke="#b6c5b8"/><text x="229" y="102" text-anchor="middle" fill="#264c39" font-size="10" font-weight="700" font-family="sans-serif">Tải nội dung TXT</text>
+            <rect x="300" y="84" width="132" height="28" rx="8" fill="#264c39"/><text x="366" y="102" text-anchor="middle" fill="#fff" font-size="10" font-weight="700" font-family="sans-serif">Đánh dấu đã gửi</text>
+            <circle cx="432" cy="84" r="9" fill="#c93b2b"/><text x="432" y="88" text-anchor="middle" fill="#fff" font-size="9.5" font-weight="800" font-family="sans-serif">3</text>
+            <line x1="32" y1="126" x2="488" y2="126" stroke="#d8e1d8"/>
+            <text x="32" y="146" fill="#172b26" font-size="11.5" font-weight="800" font-family="sans-serif">PDF góp ý · Lượt 1</text>
+            <text x="32" y="164" fill="#4b6258" font-size="10" font-weight="700" font-family="sans-serif">Đính kèm PDF của lượt này:</text>
+            <rect x="32" y="172" width="230" height="26" rx="6" fill="#f4f6ef" stroke="#b6c5b8"/>
+            <text x="44" y="189" fill="#172b26" font-size="10" font-family="sans-serif">Chọn tệp...  P3-1A1-luot1-feedback.pdf</text>
+            <circle cx="278" cy="185" r="9" fill="#c93b2b"/><text x="278" y="189" text-anchor="middle" fill="#fff" font-size="9.5" font-weight="800" font-family="sans-serif">4</text>
+          </svg>
+          <figcaption>Nghe lại (1) ➔ Tải gói ZIP gửi thầy (2) ➔ Đánh dấu đã gửi (3) ➔ Gắn PDF phản hồi (4)</figcaption>
+        </figure>
       </li>
-      <li>
-        <h3>Dùng AI để nhận xét thêm</h3>
-        <p>Gói ZIP có audio học viên và nội dung bài. Nếu AI không đọc ZIP, giải nén hoặc bấm <strong>Tải audio</strong> và <strong>Tải nội dung TXT</strong> để gửi hai tệp riêng. Vẫn gửi bản ghi cho thầy để nhận PDF góp ý theo quy trình của lớp.</p>
+
+      <li class="rule-card" id="step-6">
+        <div class="rule-copy">
+          <span class="rule-badge">Bước 06 · Tự luyện thêm với AI</span>
+          <h3>Cách gửi gói bài lên ChatGPT / Gemini để tham khảo nhanh</h3>
+          <ul class="rule-points">
+            <li><strong>Trong gói ZIP đã có sẵn hướng dẫn chấm cho AI:</strong> Tệp <code>01-hoc-vien</code> là giọng của em, tệp <code>02-noi-dung-va-huong-dan.txt</code> chứa đề bài kèm tiêu chí nhận xét ( và <code>mau-1..4.mp3</code> nếu là bài Shadowing).</li>
+            <li><strong>Nếu công cụ AI không đọc trực tiếp tệp ZIP:</strong> Em giải nén tệp ZIP (hoặc bấm 2 nút <strong>Tải audio lượt X</strong> + <strong>Tải nội dung TXT</strong> ngay trên web) rồi đính kèm cả 2 tệp đó vào khung chat AI.</li>
+          </ul>
+          <p class="rule-tip">📌 Lưu ý: Nhận xét từ AI chỉ để em tham khảo nhanh trong lúc chờ bài. Em <strong>vẫn bắt buộc gửi gói ZIP cho thầy</strong> để nhận PDF góp ý chính thức của lớp.</p>
+        </div>
+        <figure class="rule-fig">
+          <svg viewBox="0 0 520 195" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Minh họa cấu trúc gói ZIP chấm bài">
+            <rect width="520" height="195" fill="#f4f6ef"/>
+            <rect x="20" y="24" width="196" height="146" rx="12" fill="#fffefa" stroke="#264c39" stroke-width="1.6"/>
+            <text x="36" y="48" fill="#264c39" font-size="11" font-weight="800" font-family="sans-serif">📦 Gói chấm ZIP tải về</text>
+            <rect x="34" y="60" width="168" height="28" rx="7" fill="#e8f0da"/><text x="44" y="78" fill="#172b26" font-size="10" font-weight="700" font-family="monospace">01-hoc-vien.m4a</text>
+            <rect x="34" y="94" width="168" height="28" rx="7" fill="#e8f0da"/><text x="44" y="112" fill="#172b26" font-size="9.5" font-weight="700" font-family="monospace">02-noi-dung-va-huong-dan.txt</text>
+            <rect x="34" y="128" width="168" height="26" rx="7" fill="#eef2e8"/><text x="44" y="145" fill="#4b6258" font-size="9.5" font-family="monospace">mau-1..4.mp3 (Shadowing)</text>
+            <text x="236" y="102" fill="#264c39" font-size="22" font-weight="800" font-family="sans-serif">➔</text>
+            <rect x="268" y="24" width="232" height="66" rx="11" fill="#172e27"/>
+            <text x="284" y="48" fill="#d4ee9a" font-size="11" font-weight="800" font-family="sans-serif">1. Gửi cho Thầy (Bắt buộc)</text>
+            <text x="284" y="68" fill="#deebdf" font-size="10" font-family="sans-serif">Nhận PDF góp ý để mở khóa Lượt 2 &amp; 3</text>
+            <rect x="268" y="104" width="232" height="66" rx="11" fill="#fffefa" stroke="#b6c5b8"/>
+            <text x="284" y="128" fill="#264c39" font-size="11" font-weight="800" font-family="sans-serif">2. Đính kèm Audio + TXT vào AI</text>
+            <text x="284" y="148" fill="#4b6258" font-size="10" font-family="sans-serif">Xem gợi ý nhanh về độ rõ &amp; từ vựng</text>
+          </svg>
+          <figcaption>Một lần thu dùng được cho cả nộp bài chính thức cho Thầy lẫn tự hỏi thêm AI</figcaption>
+        </figure>
       </li>
-      <li>
-        <h3>Lưu tiến độ và xử lý khi micro không mở</h3>
-        <p>Audio, PDF và tiến độ lưu trên trình duyệt đang dùng. Hãy tải bản sao trước khi đổi thiết bị hoặc xóa dữ liệu trình duyệt. Nếu trang không bật được micro, thu bằng ứng dụng Ghi âm rồi chọn tệp audio trong đúng bài và lượt.</p>
+
+      <li class="rule-card" id="step-7">
+        <div class="rule-copy">
+          <span class="rule-badge">Bước 07 · Micro &amp; Bảo vệ tiến độ</span>
+          <h3>Mở đúng trình duyệt, xử lý khi kẹt Micro &amp; Sao lưu</h3>
+          <ul class="rule-points">
+            <li><strong>① Luôn mở bằng Safari (iPhone/Mac) hoặc Chrome:</strong> Nếu bấm link từ Zalo / Messenger, hãy bấm dấu <strong>⋯</strong> ở góc trên → chọn <strong>Mở bằng trình duyệt (Safari / Chrome)</strong> để bật được Micro và không bị mất dữ liệu.</li>
+            <li><strong>② Nếu thiết bị không bật được Micro trên web:</strong> Em mở ứng dụng <strong>Ghi âm</strong> sẵn có trên điện thoại/máy tính để thu, sau đó vào đúng bài &amp; lượt bấm <strong>Hoặc chọn audio đã thu trên thiết bị</strong> để tải tệp âm thanh lên.</li>
+            <li><strong>③ Sao lưu tiến độ định kỳ:</strong> Toàn bộ tiến độ, audio và PDF lưu ngay trên trình duyệt của máy đang dùng. Hãy bấm nút <strong>Sao lưu</strong> ở thanh trên cùng mỗi tuần (hoặc trước khi đổi máy / xóa lịch sử web), và bấm <strong>Khôi phục</strong> khi cần nạp lại.</li>
+          </ul>
+        </div>
+        <figure class="rule-fig">
+          <svg viewBox="0 0 520 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Minh họa mở bằng Safari/Chrome, tải audio từ máy và nút Sao lưu Khôi phục">
+            <rect width="520" height="210" fill="#f4f6ef"/>
+            <rect x="16" y="14" width="488" height="52" rx="11" fill="#fff0cd" stroke="#e5c983"/>
+            <text x="30" y="35" fill="#68410e" font-size="10.5" font-weight="800" font-family="sans-serif">① Đang ở trong Zalo / Messenger?  ➔  Bấm [⋯]  ➔  “Mở bằng Safari / Chrome”</text>
+            <text x="30" y="52" fill="#68410e" font-size="9.5" font-family="sans-serif">Giúp trình duyệt cấp quyền Micro bình thường và lưu dữ liệu bền vững qua nhiều tuần.</text>
+            <rect x="16" y="78" width="236" height="116" rx="11" fill="#fffefa" stroke="#d8e1d8"/>
+            <text x="30" y="100" fill="#172b26" font-size="11" font-weight="800" font-family="sans-serif">② Khi Micro không mở được</text>
+            <text x="30" y="118" fill="#4b6258" font-size="9.5" font-family="sans-serif">Thu bằng app Ghi âm của máy rồi chọn:</text>
+            <rect x="30" y="130" width="208" height="46" rx="8" fill="#f4f6ef" stroke="#b6c5b8"/>
+            <text x="40" y="148" fill="#264c39" font-size="9.5" font-weight="700" font-family="sans-serif">Hoặc chọn audio đã thu trên thiết bị</text>
+            <text x="40" y="165" fill="#4b6258" font-size="9" font-family="sans-serif">[Chọn tệp]  ghi-am-bai-1.m4a</text>
+            <rect x="268" y="78" width="236" height="116" rx="11" fill="#fffefa" stroke="#d8e1d8"/>
+            <text x="282" y="100" fill="#172b26" font-size="11" font-weight="800" font-family="sans-serif">③ Bảo vệ tiến độ &amp; đổi thiết bị</text>
+            <text x="282" y="118" fill="#4b6258" font-size="9.5" font-family="sans-serif">Hai nút luôn có sẵn ở góc trên cùng:</text>
+            <rect x="282" y="134" width="98" height="34" rx="8" fill="#264c39"/><text x="331" y="155" text-anchor="middle" fill="#fff" font-size="11" font-weight="700" font-family="sans-serif">⬇ Sao lưu</text>
+            <rect x="390" y="134" width="98" height="34" rx="8" fill="#e8f0da" stroke="#9cb58c"/><text x="439" y="155" text-anchor="middle" fill="#264c39" font-size="11" font-weight="700" font-family="sans-serif">⬆ Khôi phục</text>
+          </svg>
+          <figcaption>Mở bằng Safari/Chrome (1), tải tệp ghi âm dự phòng (2) và Sao lưu tiến độ định kỳ (3)</figcaption>
+        </figure>
       </li>
     </ol>
   </div>
@@ -1133,6 +1387,13 @@ const rulesDialog = document.getElementById('rules');
 const rulesTrigger = document.getElementById('open-rules');
 rulesTrigger.addEventListener('click', () => rulesDialog.showModal());
 rulesDialog.addEventListener('close', () => rulesTrigger.focus());
+rulesDialog.addEventListener('click', event => {
+  const tocLink = event.target.closest('.guide-toc a[href^="#"]');
+  if (tocLink) {
+    event.preventDefault();
+    rulesDialog.querySelector(tocLink.getAttribute('href'))?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+});
 document.getElementById('brand').addEventListener('click', event => {
   event.preventDefault();
   showOverview(currentUnit < 0 ? unitIndex : currentUnit, 'shadow');
