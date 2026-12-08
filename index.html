@@ -190,9 +190,26 @@ button, .button { border-radius: 9px; }
 .speak-btn { padding: 4px 8px; font-size: 12px; border-radius: 7px; border: 1px solid #b6c5b8; background: var(--soft); color: var(--green); font-weight: 700; margin-left: 6px; }
 .speak-btn:hover { filter: brightness(.95); }
 .action.danger { color: #8c2330; border-color: #deb2b8; background: #fff5f6; }
+.submit-hub { background: linear-gradient(180deg, #f8fbf4, var(--surface)); border: 1.5px solid #b5c9ad; margin-bottom: 16px; }
+.submit-hub-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.submit-hub-head h3 { margin: 0; font-size: 16px; color: var(--deep); }
+.submit-hub-sub { margin: 0 0 12px; font-size: 13.5px; color: var(--muted); line-height: 1.5; }
+.round-pills { display: inline-flex; gap: 5px; background: var(--soft); padding: 4px; border-radius: 999px; border: 1px solid var(--line); }
+.round-pill { border: 0; background: transparent; color: var(--muted); font-size: 12.5px; font-weight: 700; padding: 5px 11px; border-radius: 999px; cursor: pointer; }
+.round-pill[aria-pressed="true"] { background: var(--green); color: #fff; }
+.submit-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.submit-card { display: grid; align-content: space-between; gap: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 11px; padding: 12px; }
+.submit-card-top { display: grid; gap: 5px; }
+.submit-num { font-size: 11px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--green); }
+.submit-card strong { font-size: 14px; color: var(--ink); line-height: 1.35; }
+.submit-card small { font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+.submit-card .action { width: 100%; justify-content: center; text-align: center; }
+.submit-batch { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--line); }
+.submit-batch-note { flex: 1 1 100%; font-size: 12.5px; color: var(--muted); margin: 0; }
 @media (max-width: 760px) {
   .exam-pill { display: inline-block; }
   .side .backup-bar { display: none; }
+  .submit-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 680px) {
   .game-form, .game-steps { grid-template-columns: 1fr; }
@@ -240,14 +257,14 @@ button, .button { border-radius: 9px; }
     <form method="dialog"><button class="action" autofocus>Đóng hướng dẫn</button></form>
   </header>
   <div class="rules-body">
-    <p id="rules-intro" class="rules-lead"><strong>Quy trình chuẩn của lớp IELTS Speaking Retake:</strong> Em tự luyện từng Unit theo đúng lịch → Thu âm &amp; tải <strong>Gói chấm ZIP</strong> gửi qua kênh của lớp → Nhận <strong>file PDF góp ý của thầy</strong> gắn vào đúng lượt để mở khóa lượt sửa tiếp theo.</p>
+    <p id="rules-intro" class="rules-lead"><strong>Quy trình chuẩn của lớp IELTS Speaking Retake:</strong> Em tự luyện từng Unit theo đúng lịch → Thu âm Shadowing &amp; 5 câu Part 3 → Tải đúng <strong>3 tệp gọn</strong> (1 audio Shadowing, 1 audio Part 3 gộp 5 câu, 1 file Word đề bài <code>.docx</code>) gửi qua Zalo cho thầy → Nhận <strong>PDF góp ý</strong> gắn vào để mở khóa lượt sửa tiếp theo.</p>
     <nav class="guide-toc" aria-label="Mục lục hướng dẫn nhanh">
       <a href="#step-1">1. Chọn Unit</a>
       <a href="#step-2">2. Thu Shadowing</a>
       <a href="#step-3">3. Mở khóa Game</a>
       <a href="#step-4">4. Ba lượt Part 3</a>
-      <a href="#step-5">5. Nộp ZIP &amp; gắn PDF</a>
-      <a href="#step-6">6. Kết hợp AI</a>
+      <a href="#step-5">5. Nộp 3 tệp Zalo</a>
+      <a href="#step-6">6. Gắn PDF &amp; Mở lượt</a>
       <a href="#step-7">7. Micro &amp; Sao lưu</a>
     </nav>
     <ol class="rules-steps">
@@ -312,7 +329,7 @@ button, .button { border-radius: 9px; }
             <li><strong>② Bấm “Bắt đầu ghi âm” ở khung trên cùng:</strong> Tắt audio mẫu trước khi thu. Khi đang thu, khung điều khiển sẽ <strong>ghim cố định ở đầu màn hình</strong> kèm đồng hồ và thanh tín hiệu <strong>Mic</strong> màu xanh để em yên tâm cuộn đọc xuống dưới.</li>
             <li><strong>③ Đọc liền Bài 1 → Bài 4:</strong> Đọc hết Bài 1, nghỉ khoảng <strong>2 giây</strong> rồi đọc tiếp Bài 2, Bài 3, Bài 4. <strong>Chỉ bấm “Dừng và lưu audio” sau khi đã đọc xong Bài 4.</strong></li>
           </ul>
-          <p class="rule-tip">⚠️ Không thu rời từng bài lẻ — 1 tệp nộp của Shadowing phải chứa đủ cả 4 đoạn theo thứ tự.</p>
+          <p class="rule-tip">⚠️ Không thu rời từng bài lẻ — 1 tệp nộp của Shadowing chứa đủ cả 4 đoạn và xuất ra file <code>.m4a</code> nghe trực tiếp trên Zalo.</p>
         </div>
         <figure class="rule-fig">
           <svg viewBox="0 0 520 235" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Minh họa thu âm liền mạch 4 đoạn Shadowing">
@@ -390,7 +407,7 @@ button, .button { border-radius: 9px; }
             <rect x="28" y="36" width="76" height="20" rx="10" fill="#e8f0da"/><text x="66" y="50" text-anchor="middle" fill="#2b4b25" font-size="9.5" font-weight="800" font-family="sans-serif">✓ Có PDF 1</text>
             <text x="28" y="76" fill="#172b26" font-size="12.5" font-weight="800" font-family="sans-serif">Lượt 1</text>
             <text x="28" y="95" fill="#4b6258" font-size="10" font-family="sans-serif">1. Tự trả lời 30–60s</text>
-            <text x="28" y="113" fill="#4b6258" font-size="10" font-family="sans-serif">2. Nộp gói ZIP</text>
+            <text x="28" y="113" fill="#4b6258" font-size="10" font-family="sans-serif">2. Gộp 5 câu gửi Zalo</text>
             <text x="28" y="131" fill="#264c39" font-size="10" font-weight="700" font-family="sans-serif">3. Gắn PDF Lượt 1</text>
             <rect x="28" y="148" width="122" height="26" rx="7" fill="#e8f0da"/><text x="89" y="165" text-anchor="middle" fill="#264c39" font-size="9.5" font-weight="800" font-family="sans-serif">Mở khóa Lượt 2 ➔</text>
 
@@ -416,66 +433,70 @@ button, .button { border-radius: 9px; }
 
       <li class="rule-card" id="step-5">
         <div class="rule-copy">
-          <span class="rule-badge">Bước 05 · Nộp bài &amp; Đính kèm PDF</span>
-          <h3>Thao tác gửi gói chấm ZIP &amp; gắn đúng PDF từng lượt</h3>
+          <span class="rule-badge">Bước 05 · Nộp gọn 3 tệp qua Zalo</span>
+          <h3>Chỉ cần tải đúng 3 tệp tại “Hộp nộp bài gọn” để gửi thầy</h3>
           <ul class="rule-points">
-            <li><strong>① Nghe kiểm tra trước khi gửi:</strong> Bấm phát lại thanh audio vừa thu để chắc chắn âm thanh rõ ràng, không bị mất đoạn cuối.</li>
-            <li><strong>② Tải gói chấm ZIP &amp; gửi cho thầy:</strong> Bấm <strong>Tải gói chấm ZIP</strong> (ví dụ <code>P3-1A1-luot-1-goi-cham.zip</code>), gửi tệp này qua kênh nộp bài của lớp.</li>
-            <li><strong>③ Bấm “Đánh dấu đã gửi”:</strong> Ngay lập tức khung <em>PDF góp ý</em> của lượt đó sẽ mở ra ở trạng thái <strong>Chờ PDF</strong>.</li>
-            <li><strong>④ Đính kèm đúng PDF khi thầy trả bài:</strong> Vào đúng mã câu (VD <code>P3-1A1</code>) và đúng ô Lượt vừa nộp, bấm <strong>Đính kèm PDF của lượt này</strong>. Nếu gắn nhầm tệp, bấm <strong>Xóa PDF</strong> hoặc <strong>Thay PDF</strong>.</li>
+            <li><strong>① Tệp 1 — 1 audio Shadowing (<code>.m4a</code>):</strong> Bấm <strong>1. Tải audio Shadowing (.m4a)</strong> để lấy 1 tệp âm thanh gộp cả 4 bài đọc, nghe trực tiếp trên Zalo.</li>
+            <li><strong>② Tệp 2 — 1 audio Part 3 gộp cả 5 câu:</strong> Sau khi thu đủ 5 câu Lượt 1 (hoặc Lượt 2, 3), bấm <strong>2. Tải 1 audio Part 3</strong> — web tự ghép Câu 1 → Câu 5 thành <strong>1 tệp duy nhất</strong> có tiếng chuông nhẹ ngăn cách từng câu.</li>
+            <li><strong>③ Tệp 3 — 1 file Word đề bài (<code>.docx</code>):</strong> Bấm <strong>3. Tải file đề bài (.docx)</strong> để tải file Word chứa đủ 4 bài đọc Shadowing + 5 câu hỏi Part 3 (tự kèm mốc giờ nếu đã gộp audio).</li>
+            <li><strong>④ Gửi đúng 3 tệp đó qua Zalo cho thầy</strong> rồi bấm <strong>Đánh dấu đã gửi cả 5 câu</strong>.</li>
           </ul>
         </div>
         <figure class="rule-fig">
-          <svg viewBox="0 0 520 225" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Minh họa nút Tải gói chấm ZIP và Đính kèm PDF">
-            <rect width="520" height="225" fill="#f4f6ef"/>
-            <rect x="16" y="14" width="488" height="198" rx="13" fill="#fffefa" stroke="#d8e1d8"/>
-            <text x="32" y="38" fill="#172b26" font-size="13" font-weight="800" font-family="sans-serif">Lượt 1 · Trả lời lần đầu (Câu P3-1A1)</text>
-            <rect x="32" y="48" width="290" height="26" rx="13" fill="#eef2e8" stroke="#cdd7cb"/>
-            <text x="48" y="65" fill="#172b26" font-size="10.5" font-weight="700" font-family="sans-serif">▶  0:00 / 0:46  ━━━━━━━━━━●────  🔊</text>
-            <circle cx="338" cy="61" r="9" fill="#c93b2b"/><text x="338" y="65" text-anchor="middle" fill="#fff" font-size="9.5" font-weight="800" font-family="sans-serif">1</text>
-            <rect x="32" y="84" width="122" height="28" rx="8" fill="#fffefa" stroke="#b6c5b8"/><text x="93" y="102" text-anchor="middle" fill="#264c39" font-size="10" font-weight="700" font-family="sans-serif">Tải gói chấm ZIP</text>
-            <circle cx="154" cy="84" r="9" fill="#c93b2b"/><text x="154" y="88" text-anchor="middle" fill="#fff" font-size="9.5" font-weight="800" font-family="sans-serif">2</text>
-            <rect x="168" y="84" width="122" height="28" rx="8" fill="#fffefa" stroke="#b6c5b8"/><text x="229" y="102" text-anchor="middle" fill="#264c39" font-size="10" font-weight="700" font-family="sans-serif">Tải nội dung TXT</text>
-            <rect x="300" y="84" width="132" height="28" rx="8" fill="#264c39"/><text x="366" y="102" text-anchor="middle" fill="#fff" font-size="10" font-weight="700" font-family="sans-serif">Đánh dấu đã gửi</text>
-            <circle cx="432" cy="84" r="9" fill="#c93b2b"/><text x="432" y="88" text-anchor="middle" fill="#fff" font-size="9.5" font-weight="800" font-family="sans-serif">3</text>
-            <line x1="32" y1="126" x2="488" y2="126" stroke="#d8e1d8"/>
-            <text x="32" y="146" fill="#172b26" font-size="11.5" font-weight="800" font-family="sans-serif">PDF góp ý · Lượt 1</text>
-            <text x="32" y="164" fill="#4b6258" font-size="10" font-weight="700" font-family="sans-serif">Đính kèm PDF của lượt này:</text>
-            <rect x="32" y="172" width="230" height="26" rx="6" fill="#f4f6ef" stroke="#b6c5b8"/>
-            <text x="44" y="189" fill="#172b26" font-size="10" font-family="sans-serif">Chọn tệp...  P3-1A1-luot1-feedback.pdf</text>
-            <circle cx="278" cy="185" r="9" fill="#c93b2b"/><text x="278" y="189" text-anchor="middle" fill="#fff" font-size="9.5" font-weight="800" font-family="sans-serif">4</text>
+          <svg viewBox="0 0 520 215" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Minh họa Hộp nộp bài gọn 3 tệp gửi Zalo">
+            <rect width="520" height="215" fill="#f4f6ef"/>
+            <rect x="16" y="14" width="488" height="188" rx="13" fill="#fffefa" stroke="#264c39" stroke-width="1.5"/>
+            <text x="32" y="38" fill="#172e27" font-size="12.5" font-weight="800" font-family="sans-serif">Hộp nộp bài gọn · 3 tệp gửi thầy (Zalo)</text>
+            <rect x="342" y="21" width="146" height="24" rx="12" fill="#e8f0da"/><text x="415" y="37" text-anchor="middle" fill="#264c39" font-size="9.5" font-weight="800" font-family="sans-serif">Lượt 1  |  Lượt 2  |  Lượt 3</text>
+            <rect x="30" y="54" width="144" height="106" rx="10" fill="#f8fbf4" stroke="#c8d6c4"/>
+            <text x="42" y="74" fill="#264c39" font-size="9.5" font-weight="800" font-family="sans-serif">TỆP 1 · SHADOWING</text>
+            <text x="42" y="92" fill="#172b26" font-size="10.5" font-weight="700" font-family="sans-serif">1 audio gộp 4 bài</text>
+            <text x="42" y="109" fill="#4b6258" font-size="9" font-family="monospace">U01-Shadowing.m4a</text>
+            <rect x="40" y="122" width="124" height="26" rx="7" fill="#264c39"/><text x="102" y="139" text-anchor="middle" fill="#fff" font-size="9.5" font-weight="700" font-family="sans-serif">1. Tải Shadowing</text>
+            <rect x="188" y="54" width="144" height="106" rx="10" fill="#f8fbf4" stroke="#c8d6c4"/>
+            <text x="200" y="74" fill="#264c39" font-size="9.5" font-weight="800" font-family="sans-serif">TỆP 2 · PART 3</text>
+            <text x="200" y="92" fill="#172b26" font-size="10.5" font-weight="700" font-family="sans-serif">1 audio gộp 5 câu</text>
+            <text x="200" y="109" fill="#4b6258" font-size="9" font-family="monospace">U01-Part3-Luot-1.wav</text>
+            <rect x="198" y="122" width="124" height="26" rx="7" fill="#264c39"/><text x="260" y="139" text-anchor="middle" fill="#fff" font-size="9.5" font-weight="700" font-family="sans-serif">2. Tải Part 3 gộp</text>
+            <rect x="346" y="54" width="144" height="106" rx="10" fill="#f8fbf4" stroke="#c8d6c4"/>
+            <text x="358" y="74" fill="#264c39" font-size="9.5" font-weight="800" font-family="sans-serif">TỆP 3 · ĐỀ BÀI</text>
+            <text x="358" y="92" fill="#172b26" font-size="10.5" font-weight="700" font-family="sans-serif">File Word (.docx)</text>
+            <text x="358" y="109" fill="#4b6258" font-size="9" font-family="monospace">U01-De-bai.docx</text>
+            <rect x="356" y="122" width="124" height="26" rx="7" fill="#264c39"/><text x="418" y="139" text-anchor="middle" fill="#fff" font-size="9.5" font-weight="700" font-family="sans-serif">3. Tải file .docx</text>
+            <text x="260" y="185" text-anchor="middle" fill="#264c39" font-size="10" font-weight="700" font-family="sans-serif">✓ Không còn tệp .webm rời rạc — Gửi gọn 3 tệp qua Zalo là đủ để thầy chấm!</text>
           </svg>
-          <figcaption>Nghe lại (1) ➔ Tải gói ZIP gửi thầy (2) ➔ Đánh dấu đã gửi (3) ➔ Gắn PDF phản hồi (4)</figcaption>
+          <figcaption>Hộp nộp bài gọn ngay đầu mỗi Unit: tải 3 tệp sạch (Shadowing + Part 3 gộp 5 câu + Word .docx)</figcaption>
         </figure>
       </li>
 
       <li class="rule-card" id="step-6">
         <div class="rule-copy">
-          <span class="rule-badge">Bước 06 · Tự luyện thêm với AI</span>
-          <h3>Cách gửi gói bài lên ChatGPT / Gemini để tham khảo nhanh</h3>
+          <span class="rule-badge">Bước 06 · Gắn PDF &amp; Mở khóa Lượt sau</span>
+          <h3>Đính kèm 1 PDF góp ý chung cho cả 5 câu Part 3 trong 1 bước</h3>
           <ul class="rule-points">
-            <li><strong>Trong gói ZIP đã có sẵn hướng dẫn chấm cho AI:</strong> Tệp <code>01-hoc-vien</code> là giọng của em, tệp <code>02-noi-dung-va-huong-dan.txt</code> chứa đề bài kèm tiêu chí nhận xét ( và <code>mau-1..4.mp3</code> nếu là bài Shadowing).</li>
-            <li><strong>Nếu công cụ AI không đọc trực tiếp tệp ZIP:</strong> Em giải nén tệp ZIP (hoặc bấm 2 nút <strong>Tải audio lượt X</strong> + <strong>Tải nội dung TXT</strong> ngay trên web) rồi đính kèm cả 2 tệp đó vào khung chat AI.</li>
+            <li><strong>① Nhận PDF góp ý từ thầy:</strong> Khi thầy chấm xong cả 5 câu Part 3 của Lượt 1 (hoặc Lượt 2) và gửi lại 1 file PDF góp ý chung.</li>
+            <li><strong>② Gắn 1 lần mở khóa cả 5 câu:</strong> Ngay tại thanh dưới của <strong>Hộp nộp bài gọn</strong>, bấm <strong>Đính kèm 1 PDF góp ý chung cho cả Lượt X</strong> → hệ thống tự gắn PDF đó vào cả 5 câu và mở khóa ngay Lượt tiếp theo!</li>
+            <li><strong>③ Quản lý từng câu (nếu cần):</strong> Em vẫn có thể mở từng câu hỏi riêng lẻ để nghe lại bản thu cũ, xem PDF hoặc bấm <strong>Xóa PDF</strong> / <strong>Thay PDF</strong> khi gắn nhầm.</li>
           </ul>
-          <p class="rule-tip">📌 Lưu ý: Nhận xét từ AI chỉ để em tham khảo nhanh trong lúc chờ bài. Em <strong>vẫn bắt buộc gửi gói ZIP cho thầy</strong> để nhận PDF góp ý chính thức của lớp.</p>
+          <p class="rule-tip">📌 Lưu ý: Đọc thật kỹ lỗi phát âm, từ vựng và câu phức trong PDF của thầy trước khi thu âm Lượt 2 và Lượt 3 để tiến bộ rõ rệt.</p>
         </div>
         <figure class="rule-fig">
-          <svg viewBox="0 0 520 195" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Minh họa cấu trúc gói ZIP chấm bài">
+          <svg viewBox="0 0 520 195" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Minh họa đính kèm 1 PDF góp ý chung mở khóa cả 5 câu">
             <rect width="520" height="195" fill="#f4f6ef"/>
-            <rect x="20" y="24" width="196" height="146" rx="12" fill="#fffefa" stroke="#264c39" stroke-width="1.6"/>
-            <text x="36" y="48" fill="#264c39" font-size="11" font-weight="800" font-family="sans-serif">📦 Gói chấm ZIP tải về</text>
-            <rect x="34" y="60" width="168" height="28" rx="7" fill="#e8f0da"/><text x="44" y="78" fill="#172b26" font-size="10" font-weight="700" font-family="monospace">01-hoc-vien.m4a</text>
-            <rect x="34" y="94" width="168" height="28" rx="7" fill="#e8f0da"/><text x="44" y="112" fill="#172b26" font-size="9.5" font-weight="700" font-family="monospace">02-noi-dung-va-huong-dan.txt</text>
-            <rect x="34" y="128" width="168" height="26" rx="7" fill="#eef2e8"/><text x="44" y="145" fill="#4b6258" font-size="9.5" font-family="monospace">mau-1..4.mp3 (Shadowing)</text>
-            <text x="236" y="102" fill="#264c39" font-size="22" font-weight="800" font-family="sans-serif">➔</text>
-            <rect x="268" y="24" width="232" height="66" rx="11" fill="#172e27"/>
-            <text x="284" y="48" fill="#d4ee9a" font-size="11" font-weight="800" font-family="sans-serif">1. Gửi cho Thầy (Bắt buộc)</text>
-            <text x="284" y="68" fill="#deebdf" font-size="10" font-family="sans-serif">Nhận PDF góp ý để mở khóa Lượt 2 &amp; 3</text>
-            <rect x="268" y="104" width="232" height="66" rx="11" fill="#fffefa" stroke="#b6c5b8"/>
-            <text x="284" y="128" fill="#264c39" font-size="11" font-weight="800" font-family="sans-serif">2. Đính kèm Audio + TXT vào AI</text>
-            <text x="284" y="148" fill="#4b6258" font-size="10" font-family="sans-serif">Xem gợi ý nhanh về độ rõ &amp; từ vựng</text>
+            <rect x="20" y="24" width="204" height="146" rx="12" fill="#fffefa" stroke="#264c39" stroke-width="1.6"/>
+            <text x="34" y="48" fill="#264c39" font-size="11" font-weight="800" font-family="sans-serif">📄 PDF góp ý chung từ Thầy</text>
+            <rect x="34" y="64" width="176" height="30" rx="7" fill="#e8f0da"/><text x="44" y="83" fill="#172b26" font-size="9.5" font-weight="700" font-family="monospace">U01-Part3-Luot1-PDF.pdf</text>
+            <text x="34" y="114" fill="#4b6258" font-size="9.5" font-family="sans-serif">Gắn 1 lần tại Hộp nộp bài gọn:</text>
+            <rect x="34" y="124" width="176" height="30" rx="7" fill="#264c39"/><text x="122" y="143" text-anchor="middle" fill="#fff" font-size="9.5" font-weight="700" font-family="sans-serif">Đính kèm 1 PDF chung Lượt 1</text>
+            <text x="242" y="104" fill="#264c39" font-size="22" font-weight="800" font-family="sans-serif">➔</text>
+            <rect x="272" y="24" width="228" height="146" rx="12" fill="#172e27"/>
+            <text x="288" y="48" fill="#d4ee9a" font-size="11" font-weight="800" font-family="sans-serif">✓ Tự động mở khóa Lượt 2</text>
+            <text x="288" y="72" fill="#deebdf" font-size="10" font-family="sans-serif">• Câu 1 (P3-1A1) — Đã có PDF 1</text>
+            <text x="288" y="92" fill="#deebdf" font-size="10" font-family="sans-serif">• Câu 2 (P3-1A2) — Đã có PDF 1</text>
+            <text x="288" y="112" fill="#deebdf" font-size="10" font-family="sans-serif">• Câu 3 → 5 — Đã có PDF 1</text>
+            <rect x="288" y="126" width="196" height="28" rx="7" fill="#d4ee9a"/><text x="386" y="144" text-anchor="middle" fill="#172e27" font-size="10" font-weight="800" font-family="sans-serif">Sẵn sàng thu âm Lượt 2!</text>
           </svg>
-          <figcaption>Một lần thu dùng được cho cả nộp bài chính thức cho Thầy lẫn tự hỏi thêm AI</figcaption>
+          <figcaption>Gắn 1 file PDF góp ý chung của thầy để mở khóa đồng loạt cả 5 câu sang Lượt tiếp theo</figcaption>
         </figure>
       </li>
 
@@ -525,6 +546,8 @@ const storageError = document.getElementById('storage-error');
 const toast = document.getElementById('notice');
 const takes = new Map();
 const fileUrls = new WeakMap();
+const submitRoundByUnit = new Map();
+const mergedTimestamps = new Map();
 const labels = {
   audio: 'Đã lưu audio',
   sent: 'Chờ PDF',
@@ -642,6 +665,7 @@ async function patchTake(id, round, changes, redraw = true) {
     warn('Trình duyệt chưa lưu được một số tệp. Hãy tải tệp vừa thêm trước khi đóng trang. Bài đang mở vẫn dùng được.');
   }
   takes.set(updated.key, updated);
+  if ('audio' in changes) mergedTimestamps.clear();
   if (redraw) render();
   return !updated.notSaved;
 }
@@ -800,7 +824,7 @@ function renderOverview(unit) {
       : 'Mỗi câu: thu và gửi lượt 1 → nhận PDF → sửa và gửi lượt 2 → nhận PDF → sửa và gửi lượt 3.'),
   );
   title.append(intro);
-  screen.append(hero, progress, tabs, title);
+  screen.append(hero, progress, renderSubmissionHub(unit), tabs, title);
   if (mode === 'shadow') {
     const panel = el('section', 'panel reading-overview');
     const list = el('ol', 'passage-list');
@@ -1104,11 +1128,15 @@ function renderTake(exercise, round, isShadow) {
     registerAudio(player);
     panel.append(player);
     const row = el('div', 'row');
-    row.append(fileLink('Tải audio lượt ' + round, record.audio,
-      exercise.id + '-luot-' + round + '.' + audioSuffix(record.audio, record.audioName)));
-    row.append(button('Tải gói chấm ZIP', () => downloadReview(exercise, round, record, isShadow), false, busy || Boolean(capture)));
-    row.append(fileLink('Tải nội dung TXT', new Blob([reviewText(exercise, round, isShadow)], { type: 'text/plain;charset=utf-8' }),
-      exercise.id + '-luot-' + round + '-noi-dung.txt'));
+    const unit = units[unitIndex];
+    if (isShadow) {
+      const baseName = exercise.readings ? unit.id + '-Shadowing' : exercise.id;
+      row.append(button('Tải 1 audio Shadowing (.m4a)', () => downloadPlayableAudio(record.audio, baseName, record.audioName), false, busy || Boolean(capture)));
+      row.append(button('Tải file đề bài (.docx)', () => downloadUnitDocx(unit, activePart3Round(unit)), false, busy || Boolean(capture)));
+    } else {
+      row.append(button('Tải audio câu này', () => downloadPlayableAudio(record.audio, exercise.id + '-luot-' + round, record.audioName), false, busy || Boolean(capture)));
+      row.append(button('Về Unit để gộp cả 5 câu', () => { submitRoundByUnit.set(unit.id, round); showOverview(unitIndex, 'part3'); }, false, busy || Boolean(capture)));
+    }
     if (!record.sentAt) row.append(button('Đánh dấu đã gửi', async () => {
       if (!canLeave()) return;
       await runWrite(async () => {
@@ -1117,9 +1145,9 @@ function renderTake(exercise, round, isShadow) {
       });
     }, true, busy || Boolean(capture)));
     panel.append(row);
-    panel.append(el('p', 'take-guide', record.sentAt
-      ? 'Nếu công cụ AI không đọc ZIP, giải nén rồi đính kèm riêng audio và TXT.'
-      : 'Gửi gói ZIP qua kênh của lớp, rồi đánh dấu đã gửi. Với AI không đọc ZIP, đính kèm riêng audio và TXT.'));
+    panel.append(el('p', 'take-guide', isShadow
+      ? 'Tệp audio tự xuất dạng .m4a (hoặc .wav) nghe trực tiếp trên Zalo và chấm AI. Em chỉ cần gửi thầy 1 audio Shadowing + 1 audio Part 3 gộp 5 câu + 1 file .docx.'
+      : 'Mẹo: Thu xong đủ 5 câu Lượt ' + round + ', bấm «Về Unit để gộp cả 5 câu» để tải 1 file audio duy nhất + 1 file .docx gửi thầy cho gọn.'));
   }
 
   if (canRecord && !record.sentAt && !recordingHere) {
@@ -1206,6 +1234,18 @@ async function savePdf(id, round, file) {
   });
 }
 
+function pickRecorderMime() {
+  if (!('MediaRecorder' in window) || typeof MediaRecorder.isTypeSupported !== 'function') return '';
+  const prefs = [
+    'audio/mp4;codecs=mp4a.40.2',
+    'audio/mp4',
+    'audio/aac',
+    'audio/webm;codecs=opus',
+    'audio/webm',
+  ];
+  return prefs.find(type => MediaRecorder.isTypeSupported(type)) || '';
+}
+
 async function startRecording(id, round) {
   if (!canLeave()) return;
   if (mode === 'part3' && !practiceReady(units[unitIndex])) return;
@@ -1220,7 +1260,8 @@ async function startRecording(id, round) {
   let stream;
   try {
     stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    const recorder = new MediaRecorder(stream);
+    const preferredMime = pickRecorderMime();
+    const recorder = preferredMime ? new MediaRecorder(stream, { mimeType: preferredMime }) : new MediaRecorder(stream);
     const chunks = [];
     const session = { id, round, recorder, stream, startedAt: Date.now(), error: false };
     recorder.addEventListener('dataavailable', event => { if (event.data.size) chunks.push(event.data); });
@@ -1474,7 +1515,7 @@ function crc32(bytes) {
   return (result ^ 0xffffffff) >>> 0;
 }
 
-async function makeZip(entries) {
+async function makeZip(entries, mimeType = 'application/zip') {
   const encoder = new TextEncoder();
   const files = [];
   const directory = [];
@@ -1515,7 +1556,491 @@ async function makeZip(entries) {
   end.setUint16(10, entries.length, true);
   end.setUint32(12, directorySize, true);
   end.setUint32(16, offset, true);
-  return new Blob([...files, ...directory, end.buffer], { type: 'application/zip' });
+  return new Blob([...files, ...directory, end.buffer], { type: mimeType });
+}
+
+function triggerDownload(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const link = el('a');
+  link.href = url;
+  link.download = filename;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+
+async function decodeToMono16k(blob) {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+  if (!AC || !OAC) throw new Error('Web Audio API unavailable');
+  const ctx = new AC();
+  try {
+    const arrayBuf = await blob.arrayBuffer();
+    const decoded = await ctx.decodeAudioData(arrayBuf.slice(0));
+    const targetRate = 16000;
+    const frameCount = Math.max(1, Math.ceil(decoded.duration * targetRate));
+    const offline = new OAC(1, frameCount, targetRate);
+    const src = offline.createBufferSource();
+    src.buffer = decoded;
+    src.connect(offline.destination);
+    src.start(0);
+    const rendered = await offline.startRendering();
+    return new Float32Array(rendered.getChannelData(0));
+  } finally {
+    ctx.close().catch(() => {});
+  }
+}
+
+function encodeWav16k(samples, sampleRate = 16000) {
+  const byteLength = samples.length * 2;
+  const buffer = new ArrayBuffer(44 + byteLength);
+  const view = new DataView(buffer);
+  const writeStr = (offset, str) => {
+    for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+  };
+  writeStr(0, 'RIFF');
+  view.setUint32(4, 36 + byteLength, true);
+  writeStr(8, 'WAVE');
+  writeStr(12, 'fmt ');
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, 1, true);
+  view.setUint32(24, sampleRate, true);
+  view.setUint32(28, sampleRate * 2, true);
+  view.setUint16(32, 2, true);
+  view.setUint16(34, 16, true);
+  writeStr(36, 'data');
+  view.setUint32(40, byteLength, true);
+  let pos = 44;
+  for (let i = 0; i < samples.length; i++) {
+    const clamped = Math.max(-1, Math.min(1, samples[i]));
+    view.setInt16(pos, clamped < 0 ? clamped * 0x8000 : clamped * 0x7fff, true);
+    pos += 2;
+  }
+  return new Blob([buffer], { type: 'audio/wav' });
+}
+
+function createChime(sampleRate = 16000) {
+  const dur = 0.36;
+  const len = Math.floor(sampleRate * dur);
+  const out = new Float32Array(len);
+  const split = Math.floor(len * 0.45);
+  for (let i = 0; i < len; i++) {
+    const t = i / sampleRate;
+    const freq = i < split ? 587.33 : 880;
+    const localIdx = i < split ? i : i - split;
+    const localLen = i < split ? split : len - split;
+    const env = Math.sin(Math.PI * (localIdx / localLen));
+    out[i] = Math.sin(2 * Math.PI * freq * t) * env * 0.22;
+  }
+  return out;
+}
+
+async function mergeAudioBlobs(items) {
+  const sampleRate = 16000;
+  const decodedList = [];
+  for (const item of items) {
+    decodedList.push({ ...item, pcm: await decodeToMono16k(item.blob) });
+  }
+  const preSilence = Math.floor(sampleRate * 0.45);
+  const postSilence = Math.floor(sampleRate * 0.75);
+  const chime = createChime(sampleRate);
+  let totalLen = 0;
+  for (let i = 0; i < decodedList.length; i++) {
+    totalLen += decodedList[i].pcm.length;
+    if (i < decodedList.length - 1) totalLen += preSilence + chime.length + postSilence;
+  }
+  const merged = new Float32Array(totalLen);
+  const timestamps = [];
+  let cursor = 0;
+  for (let i = 0; i < decodedList.length; i++) {
+    const startSec = Math.floor(cursor / sampleRate);
+    timestamps.push({ id: decodedList[i].id, title: decodedList[i].title, startSec, label: formatTime(startSec) });
+    merged.set(decodedList[i].pcm, cursor);
+    cursor += decodedList[i].pcm.length;
+    if (i < decodedList.length - 1) {
+      cursor += preSilence;
+      merged.set(chime, cursor);
+      cursor += chime.length + postSilence;
+    }
+  }
+  return { blob: encodeWav16k(merged, sampleRate), timestamps };
+}
+
+async function downloadPlayableAudio(blob, baseName, existingName = '') {
+  if (!canLeave() || !blob) return;
+  const ext = audioSuffix(blob, existingName);
+  if (ext === 'm4a' || ext === 'mp4') {
+    triggerDownload(blob, baseName + '.m4a');
+    announce('Đã tải ' + baseName + '.m4a (tương thích Zalo & AI).');
+    return;
+  }
+  if (ext === 'mp3' || ext === 'wav' || ext === 'aac') {
+    triggerDownload(blob, baseName + '.' + ext);
+    announce('Đã tải ' + baseName + '.' + ext + '.');
+    return;
+  }
+  busy = true;
+  render();
+  try {
+    const pcm = await decodeToMono16k(blob);
+    const wav = encodeWav16k(pcm, 16000);
+    triggerDownload(wav, baseName + '.wav');
+    announce('Đã chuyển sang ' + baseName + '.wav để nghe trực tiếp trên Zalo và chấm AI.');
+  } catch {
+    triggerDownload(blob, baseName + '.' + ext);
+    announce('Đã tải ' + baseName + '.' + ext + '.');
+  } finally {
+    busy = false;
+    render();
+  }
+}
+
+function xmlEsc(text) {
+  return String(text ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+}
+
+function docxPara(runs, opts = {}) {
+  const list = Array.isArray(runs) ? runs : [{ text: String(runs ?? '') }];
+  const pPr = [];
+  if (opts.spaceBefore || opts.spaceAfter || opts.line) {
+    const attrs = [];
+    if (opts.spaceBefore) attrs.push('w:before="' + opts.spaceBefore + '"');
+    if (opts.spaceAfter) attrs.push('w:after="' + opts.spaceAfter + '"');
+    if (opts.line) attrs.push('w:line="' + opts.line + '" w:lineRule="auto"');
+    pPr.push('<w:spacing ' + attrs.join(' ') + '/>');
+  }
+  if (opts.borderBottom) {
+    pPr.push('<w:pBdr><w:bottom w:val="single" w:sz="6" w:space="4" w:color="264C39"/></w:pBdr>');
+  }
+  const pPrXml = pPr.length ? '<w:pPr>' + pPr.join('') + '</w:pPr>' : '';
+  const runsXml = list.map(run => {
+    const rPr = ['<w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Calibri"/>'];
+    if (run.bold) rPr.push('<w:b/>');
+    if (run.italic) rPr.push('<w:i/>');
+    if (run.color) rPr.push('<w:color w:val="' + run.color + '"/>');
+    if (run.size) rPr.push('<w:sz w:val="' + run.size + '"/><w:szCs w:val="' + run.size + '"/>');
+    return '<w:r><w:rPr>' + rPr.join('') + '</w:rPr><w:t xml:space="preserve">' + xmlEsc(run.text) + '</w:t></w:r>';
+  }).join('');
+  return '<w:p>' + pPrXml + runsXml + '</w:p>';
+}
+
+async function buildUnitDocx(unit, round = 1, timestamps = null) {
+  const tsMap = new Map((timestamps || []).map(item => [item.id, item.label]));
+  const body = [];
+  body.push(docxPara([{ text: 'HINI · IELTS SPEAKING RETAKE', bold: true, size: 32, color: '172E27' }], { spaceAfter: 60 }));
+  body.push(docxPara([
+    { text: unit.id + ' · ' + unit.title + ' (' + unit.dates + ')', bold: true, size: 26, color: '264C39' },
+  ], { spaceAfter: 80, borderBottom: true }));
+  body.push(docxPara([
+    { text: 'Trọng tâm tuần: ', bold: true, size: 21, color: '4B6258' },
+    { text: unit.focus, italic: true, size: 21, color: '4B6258' },
+  ], { spaceBefore: 100, spaceAfter: 200 }));
+
+  body.push(docxPara([
+    { text: 'PHẦN 1: BÀI ĐỌC SHADOWING (4 BÀI — GỘP TRONG 1 FILE AUDIO)', bold: true, size: 24, color: '264C39' },
+  ], { spaceBefore: 120, spaceAfter: 100, borderBottom: true }));
+  unit.shadow.forEach((reading, idx) => {
+    body.push(docxPara([
+      { text: 'Bài ' + (idx + 1) + ' · ' + reading.id + ' — ' + reading.title, bold: true, size: 22, color: '172B26' },
+      { text: ' (' + reading.genre + ')', italic: true, size: 20, color: '4B6258' },
+    ], { spaceBefore: 140, spaceAfter: 60 }));
+    body.push(docxPara([{ text: reading.text, size: 22 }], { spaceAfter: 120, line: 300 }));
+  });
+
+  body.push(docxPara([
+    { text: 'PHẦN 2: BỘ 5 CÂU HỎI IELTS SPEAKING PART 3 (LƯỢT ' + round + ' — GỘP TRONG 1 FILE AUDIO)', bold: true, size: 24, color: '264C39' },
+  ], { spaceBefore: 200, spaceAfter: 100, borderBottom: true }));
+  const qList = questions(unit);
+  qList.forEach((q, idx) => {
+    const stamp = tsMap.get(q.id);
+    const titleRuns = [
+      { text: 'Câu ' + (idx + 1) + ' · ' + q.id + (stamp ? '  [Mốc audio: ' + stamp + ']' : ''), bold: true, size: 22, color: '264C39' },
+    ];
+    body.push(docxPara(titleRuns, { spaceBefore: 140, spaceAfter: 40 }));
+    body.push(docxPara([{ text: q.title, bold: true, size: 22, color: '172B26' }], { spaceAfter: 40 }));
+    if (q.hints?.length) {
+      body.push(docxPara([
+        { text: 'Cụm từ gợi ý (Band 6.0–6.5): ', italic: true, size: 20, color: '4B6258' },
+        { text: q.hints.join('  •  '), italic: true, size: 20, color: '264C39' },
+      ], { spaceAfter: 100 }));
+    }
+  });
+
+  body.push(docxPara([
+    { text: 'PHẦN 3: 10 COLLOCATIONS TRỌNG TÂM CỦA UNIT', bold: true, size: 24, color: '264C39' },
+  ], { spaceBefore: 200, spaceAfter: 100, borderBottom: true }));
+  unit.collocations.forEach((col, idx) => {
+    body.push(docxPara([
+      { text: (idx + 1) + '. ' + col.phrase, bold: true, size: 21, color: '172B26' },
+      { text: ' — ' + col.meanings[0], size: 21, color: '4B6258' },
+    ], { spaceBefore: 60, spaceAfter: 20 }));
+    body.push(docxPara([
+      { text: '   VD: ' + col.en, italic: true, size: 20, color: '4B6258' },
+    ], { spaceAfter: 60 }));
+  });
+
+  const contentTypes = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+    + '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+    + '<Default Extension="xml" ContentType="application/xml"/>'
+    + '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>'
+    + '</Types>';
+  const rels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+    + '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>'
+    + '</Relationships>';
+  const docXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    + '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'
+    + body.join('')
+    + '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134"/></w:sectPr>'
+    + '</w:body></w:document>';
+
+  return makeZip([
+    ['[Content_Types].xml', new Blob([contentTypes], { type: 'application/xml' })],
+    ['_rels/.rels', new Blob([rels], { type: 'application/xml' })],
+    ['word/document.xml', new Blob([docXml], { type: 'application/xml' })],
+  ], 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+}
+
+async function computePart3Timestamps(unit, round) {
+  const cached = mergedTimestamps.get(unit.id + ':' + round);
+  if (cached) return cached;
+  const ready = questions(unit)
+    .map(q => ({ id: q.id, title: q.title, blob: getTake(q.id, round).audio }))
+    .filter(item => Boolean(item.blob));
+  if (!ready.length) return null;
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return null;
+  const ctx = new AC();
+  try {
+    const sampleRate = 16000;
+    const gapSamples = Math.floor(sampleRate * 0.45) + Math.floor(sampleRate * 0.36) + Math.floor(sampleRate * 0.75);
+    const out = [];
+    let cursor = 0;
+    for (let i = 0; i < ready.length; i++) {
+      const startSec = Math.floor(cursor / sampleRate);
+      out.push({ id: ready[i].id, title: ready[i].title, startSec, label: formatTime(startSec) });
+      const buf = await ctx.decodeAudioData((await ready[i].blob.arrayBuffer()).slice(0));
+      cursor += Math.max(1, Math.ceil(buf.duration * sampleRate));
+      if (i < ready.length - 1) cursor += gapSamples;
+    }
+    mergedTimestamps.set(unit.id + ':' + round, out);
+    return out;
+  } catch {
+    return null;
+  } finally {
+    ctx.close().catch(() => {});
+  }
+}
+
+async function downloadUnitDocx(unit, round = 1) {
+  if (!canLeave()) return;
+  busy = true;
+  render();
+  try {
+    const timestamps = await computePart3Timestamps(unit, round);
+    const docx = await buildUnitDocx(unit, round, timestamps);
+    triggerDownload(docx, unit.id + '-De-bai-va-Cau-hoi.docx');
+    announce('Đã tải ' + unit.id + '-De-bai-va-Cau-hoi.docx (gồm 4 bài Shadowing + 5 câu Part 3).');
+  } catch {
+    announce('Chưa tạo được tệp Word (.docx). Em thử lại nhé.');
+  } finally {
+    busy = false;
+    render();
+  }
+}
+
+async function downloadMergedPart3(unit, round) {
+  if (!canLeave()) return;
+  const qList = questions(unit);
+  const readyItems = qList
+    .map(q => ({ id: q.id, title: q.title, blob: getTake(q.id, round).audio }))
+    .filter(item => Boolean(item.blob));
+  if (!readyItems.length) {
+    announce('Chưa có câu Part 3 nào được thu ở Lượt ' + round + '.');
+    return;
+  }
+  if (readyItems.length < qList.length) {
+    const ok = window.confirm('Mới có ' + readyItems.length + '/' + qList.length + ' câu Part 3 được thu ở Lượt ' + round + '. Em vẫn muốn gộp ' + readyItems.length + ' câu này thành 1 file chứ?');
+    if (!ok) return;
+  }
+  busy = true;
+  render();
+  try {
+    const { blob, timestamps } = await mergeAudioBlobs(readyItems);
+    mergedTimestamps.set(unit.id + ':' + round, timestamps);
+    const filename = unit.id + '-Part3-Luot-' + round + '.wav';
+    triggerDownload(blob, filename);
+    const summaryTs = timestamps.map((t, i) => 'C' + (i + 1) + ' ' + t.label).join(' · ');
+    announce('Đã gộp ' + readyItems.length + ' câu vào ' + filename + ' (' + summaryTs + ').');
+  } catch {
+    announce('Không gộp được audio Part 3. Em kiểm tra lại các bản ghi hoặc thử tải từng câu.');
+  } finally {
+    busy = false;
+    render();
+  }
+}
+
+async function batchMarkRoundSent(unit, round) {
+  if (!canLeave()) return;
+  const qList = questions(unit);
+  const targets = qList.filter(q => {
+    const rec = getTake(q.id, round);
+    return Boolean(rec.audio) && !rec.sentAt;
+  });
+  if (!targets.length) {
+    announce('Không có câu Part 3 mới nào cần đánh dấu đã gửi ở Lượt ' + round + '.');
+    return;
+  }
+  await runWrite(async () => {
+    const now = new Date().toISOString();
+    for (const q of targets) {
+      await patchTake(q.id, round, { sentAt: now }, false);
+    }
+    announce('Đã đánh dấu gửi ' + targets.length + ' câu Part 3 (Lượt ' + round + '). Khi nhận PDF từ thầy, em đính kèm ngay tại hộp này.');
+  });
+}
+
+async function batchAttachRoundPdf(unit, round, file) {
+  if (!file || !canLeave()) return;
+  await runWrite(async () => {
+    const header = await file.slice(0, 1024).text();
+    if (!header.includes('%PDF-')) {
+      announce('Tệp này chưa đúng định dạng PDF.');
+      return;
+    }
+    const pdfBlob = file.slice(0, file.size, 'application/pdf');
+    const qList = questions(unit);
+    const now = new Date().toISOString();
+    for (const q of qList) {
+      const rec = getTake(q.id, round);
+      const patch = { pdf: pdfBlob, pdfName: file.name };
+      if (!rec.sentAt) patch.sentAt = now;
+      await patchTake(q.id, round, patch, false);
+    }
+    announce('Đã gắn PDF góp ý chung cho cả ' + qList.length + ' câu Part 3 (Lượt ' + round + ')' + (round < 3 ? ' và mở khóa Lượt ' + (round + 1) + '!' : '!'));
+  });
+}
+
+function activePart3Round(unit) {
+  if (submitRoundByUnit.has(unit.id)) return submitRoundByUnit.get(unit.id);
+  const qList = questions(unit);
+  for (const r of [1, 2, 3]) {
+    const allPdf = qList.every(q => getTake(q.id, r).pdf);
+    if (!allPdf) return r;
+  }
+  return 3;
+}
+
+function renderSubmissionHub(unit) {
+  const round = activePart3Round(unit);
+  const shadowSet = { id: 'SH-' + unit.id, title: 'Bốn bài đọc · Một bản ghi', unitTitle: unit.title, readings: unit.shadow };
+  const shadowRec = getTake(shadowSet.id, 1);
+  const qList = questions(unit);
+  const recordedCount = qList.filter(q => getTake(q.id, round).audio).length;
+  const sentCount = qList.filter(q => getTake(q.id, round).sentAt).length;
+  const pdfCount = qList.filter(q => getTake(q.id, round).pdf).length;
+
+  const hub = el('section', 'panel submit-hub');
+  const head = el('div', 'submit-hub-head');
+  head.append(el('h3', '', 'Hộp nộp bài gọn · 3 tệp gửi thầy (Zalo)'));
+  const pills = el('div', 'round-pills');
+  pills.setAttribute('role', 'group');
+  pills.setAttribute('aria-label', 'Chọn lượt Part 3 để gộp nộp bài');
+  for (const r of [1, 2, 3]) {
+    const btn = el('button', 'round-pill', 'Lượt ' + r);
+    btn.type = 'button';
+    btn.setAttribute('aria-pressed', String(round === r));
+    btn.addEventListener('click', () => {
+      submitRoundByUnit.set(unit.id, r);
+      render();
+    });
+    pills.append(btn);
+  }
+  head.append(pills);
+  hub.append(head);
+  hub.append(el('p', 'submit-hub-sub', 'Khi gửi bài qua Zalo cho thầy, em chỉ cần tải đúng 3 tệp bên dưới: (1) 1 audio Shadowing, (2) 1 audio Part 3 đã gộp cả 5 câu, và (3) 1 file Word đề bài (.docx).'));
+
+  const grid = el('div', 'submit-grid');
+
+  const card1 = el('div', 'submit-card');
+  const top1 = el('div', 'submit-card-top');
+  top1.append(
+    el('span', 'submit-num', 'Tệp 1 · Audio Shadowing'),
+    el('strong', '', '1 file gộp cả 4 bài đọc (.m4a)'),
+    pill(shadowRec.audio ? (shadowRec.sentAt ? 'Đã thu · Đã gửi' : 'Đã thu · Sẵn sàng tải') : 'Chưa thu bài', shadowRec.audio ? 'good' : ''),
+    el('small', '', shadowRec.audio ? 'Tự xuất định dạng nghe ngay trên Zalo & AI.' : 'Bấm vào bài Shadowing để thu liền mạch 4 bài.'),
+  );
+  const btn1 = shadowRec.audio
+    ? button('1. Tải audio Shadowing (.m4a)', () => downloadPlayableAudio(shadowRec.audio, unit.id + '-Shadowing', shadowRec.audioName), true, busy || Boolean(capture))
+    : button('Mở bài Shadowing để thu', () => { mode = 'shadow'; showExercise(shadowSet); }, false, busy || Boolean(capture));
+  card1.append(top1, btn1);
+
+  const card2 = el('div', 'submit-card');
+  const top2 = el('div', 'submit-card-top');
+  top2.append(
+    el('span', 'submit-num', 'Tệp 2 · Audio Part 3 (Lượt ' + round + ')'),
+    el('strong', '', '1 file gộp cả 5 câu trả lời'),
+    pill(recordedCount + '/' + qList.length + ' câu đã thu', recordedCount === qList.length ? 'good' : recordedCount ? 'wait' : ''),
+    el('small', '', 'Tự động ghép Câu 1 → Câu 5 theo thứ tự, có tiếng chuông nhẹ ngăn cách từng câu.'),
+  );
+  const btn2 = button(
+    '2. Tải 1 audio Part 3 · Lượt ' + round,
+    () => downloadMergedPart3(unit, round),
+    recordedCount > 0,
+    busy || Boolean(capture) || recordedCount === 0,
+  );
+  card2.append(top2, btn2);
+
+  const card3 = el('div', 'submit-card');
+  const top3 = el('div', 'submit-card-top');
+  top3.append(
+    el('span', 'submit-num', 'Tệp 3 · Đề bài Word'),
+    el('strong', '', 'File .docx bài đọc & 5 câu hỏi'),
+    pill('Sẵn sàng tải', 'good'),
+    el('small', '', 'Gồm đủ 4 bài đọc Shadowing, 5 câu hỏi Part 3 (kèm mốc giờ nếu đã gộp audio) & 10 collocations.'),
+  );
+  const btn3 = button('3. Tải file đề bài (.docx)', () => downloadUnitDocx(unit, round), true, busy || Boolean(capture));
+  card3.append(top3, btn3);
+
+  grid.append(card1, card2, card3);
+  hub.append(grid);
+
+  const batch = el('div', 'submit-batch');
+  const canBatchSend = qList.some(q => getTake(q.id, round).audio && !getTake(q.id, round).sentAt);
+  if (shadowRec.audio && !shadowRec.sentAt) {
+    batch.append(button('Đánh dấu đã gửi Shadowing', async () => {
+      if (!canLeave()) return;
+      await runWrite(async () => {
+        await patchTake(shadowSet.id, 1, { sentAt: new Date().toISOString() });
+        announce('Đã đánh dấu gửi bài Shadowing.');
+      });
+    }, false, busy || Boolean(capture)));
+  }
+  batch.append(
+    button(
+      sentCount === qList.length ? '✓ Đã đánh dấu gửi cả 5 câu Lượt ' + round : 'Đánh dấu đã gửi cả 5 câu Part 3 (Lượt ' + round + ')',
+      () => batchMarkRoundSent(unit, round),
+      false,
+      busy || Boolean(capture) || !canBatchSend,
+    ),
+    fileField(
+      pdfCount === qList.length ? 'Thay 1 PDF góp ý chung (Lượt ' + round + ')' : 'Đính kèm 1 PDF góp ý chung cho cả Lượt ' + round,
+      'application/pdf,.pdf',
+      file => batchAttachRoundPdf(unit, round, file),
+      busy || Boolean(capture),
+    ),
+    el('p', 'submit-batch-note', 'Mẹo: Khi thầy trả 1 file PDF góp ý chung cho cả 5 câu Part 3 Lượt ' + round + ', em gắn 1 lần ở đây để mở khóa Lượt ' + Math.min(3, round + 1) + ' cho cả 5 câu cùng lúc.'),
+  );
+  hub.append(batch);
+  return hub;
 }
 
 async function downloadReview(exercise, round, record, isShadow) {
