@@ -759,7 +759,10 @@ function summary(exercise) {
     const state = status(record);
     return [labels[state] + pendingData(record), state === 'feedback' ? 'good' : state === 'sent' ? 'wait' : ''];
   }
-  const rounds = [1, 2, 3].map(round => getTake(exercise.id, round));
+  const rounds = [1, 2, 3].map(round => {
+    const feedback = unitRoundFeedback(units[unitIndex], round);
+    return {...getTake(exercise.id, round), pdf: feedback.feedbackInvalid ? null : feedback.pdf};
+  });
   const sent = rounds.filter(record => record.sentAt).length;
   const received = rounds.filter(record => record.pdf).length;
   if (received === 3) return ['Hoàn tất · 3/3 PDF', 'good'];
@@ -801,7 +804,7 @@ function renderOverview(unit) {
   };
   const shadowSent = Number(Boolean(getTake(shadowSet.id, 1).sentAt));
   const part3 = questions(unit);
-  const finished = part3.filter(item => getTake(item.id, 3).pdf).length;
+  const finished = roundIsOpen(unit, 3) && unitRoundFeedback(unit, 3).pdf && !unitRoundFeedback(unit, 3).feedbackInvalid ? part3.length : 0;
   progress.append(
     stat('Shadowing', shadowSent, 1, shadowSent + '/1 bản ghi liền mạch đã gửi'),
     stat('IELTS Speaking Part 3', finished, part3.length, finished + '/' + part3.length + ' câu đủ 3 lượt góp ý'),
@@ -1066,10 +1069,50 @@ function fileField(labelText, accept, onFile, disabled) {
   return label;
 }
 
+
+function unitRoundFeedback(unit, round) {
+  const saved = getTake('FEEDBACK-' + unit.id, round);
+  if (saved.pdf || saved.removed) return saved;
+  const legacy = questions(unit).map(q => getTake(q.id, round)).find(rec => rec.pdf);
+  return legacy || saved;
+}
+
+function roundIsOpen(unit, round) {
+  for (let previous = 1; previous < round; previous++) {
+    const rec = unitRoundFeedback(unit, previous);
+    if (!rec.pdf || rec.feedbackInvalid) return false;
+  }
+  return true;
+}
+
+async function samePdf(a, b) {
+  if (!a || !b || a.size !== b.size) return false;
+  const left = new Uint8Array(await a.arrayBuffer());
+  const right = new Uint8Array(await b.arrayBuffer());
+  return left.every((byte, i) => byte === right[i]);
+}
+
+async function auditOldFeedback() {
+  for (const unit of units) {
+    for (const round of [2, 3]) {
+      const record = unitRoundFeedback(unit, round);
+      if (!record.pdf) continue;
+      for (let previous = 1; previous < round; previous++) {
+        if (await samePdf(record.pdf, unitRoundFeedback(unit, previous).pdf)) {
+          await patchTake('FEEDBACK-' + unit.id, round,
+            {pdf: record.pdf, pdfName: record.pdfName, feedbackInvalid: true}, false);
+        }
+      }
+    }
+  }
+}
+
 function renderTake(exercise, round, isShadow) {
-  const record = getTake(exercise.id, round);
+  const own = getTake(exercise.id, round);
+  const feedbackRecord = isShadow ? own : unitRoundFeedback(units[unitIndex], round);
+  const record = {...own, pdf: feedbackRecord.feedbackInvalid ? null : feedbackRecord.pdf, pdfName: feedbackRecord.pdfName};
   const canRecord = isShadow || practiceReady(units[unitIndex]);
-  const locked = round > 1 && !getTake(exercise.id, round - 1).pdf;
+  const locked = !isShadow && !roundIsOpen(units[unitIndex], round);
   const recordingHere = capture?.round === round && capture.id === exercise.id;
   const activeReadings = recordingHere && exercise.readings;
   const panel = el('section', 'panel take' + (locked ? ' locked' : '') + (activeReadings ? ' recording-group' : ''));
@@ -1088,14 +1131,14 @@ function renderTake(exercise, round, isShadow) {
   }
 
   if (round > 1) {
-    const previous = getTake(exercise.id, round - 1);
+    const previous = unitRoundFeedback(units[unitIndex], round - 1);
     const row = el('div', 'row model');
     row.append(pdfLink('Mở PDF lượt ' + (round - 1) + ' để xem lại', previous.pdf));
     panel.append(row);
   }
 
   const actions = el('div', 'row model');
-  if (!record.sentAt && canRecord) {
+  if (canRecord) {
     if (recordingHere) {
       const clock = el('span', 'clock', formatTime(Math.floor((Date.now() - capture.startedAt) / 1000)));
       clock.id = 'record-clock';
@@ -1150,7 +1193,7 @@ function renderTake(exercise, round, isShadow) {
       : 'Mẹo: Thu xong đủ 5 câu Lượt ' + round + ', bấm «Về Unit để gộp cả 5 câu» để tải 1 file audio duy nhất + 1 file .docx gửi thầy cho gọn.'));
   }
 
-  if (canRecord && !record.sentAt && !recordingHere) {
+  if (canRecord && !recordingHere) {
     panel.append(fileField(record.audio ? 'Hoặc thay bằng audio từ thiết bị' : 'Hoặc chọn audio đã thu trên thiết bị',
       'audio/*,.m4a,.mp3,.wav,.webm,.ogg,.mp4,.caf,.3gp,.3gpp,.aac,.amr', file => {
         if (record.audio && !window.confirm('Em đã có bản ghi ở lượt này. Thay bằng tệp audio mới nhé?')) return;
@@ -1170,7 +1213,8 @@ function renderTake(exercise, round, isShadow) {
           ? 'Lượt sau đã có dữ liệu. Xóa PDF này sẽ tạm khóa lượt sau cho đến khi gắn lại PDF. Tiếp tục?'
           : 'Xóa tệp PDF vừa gắn ở lượt này?')) return;
         await runWrite(async () => {
-          await patchTake(exercise.id, round, { pdf: null, pdfName: '' });
+          await patchTake(isShadow ? exercise.id : 'FEEDBACK-' + units[unitIndex].id, round,
+            { pdf: null, pdfName: '', removed: true, feedbackInvalid: false });
           announce('Đã xóa PDF của lượt ' + round + '.');
         });
       }, false, busy || Boolean(capture));
@@ -1212,6 +1256,7 @@ async function runWrite(action) {
 }
 
 async function saveImportedAudio(id, round, file) {
+  if (id.startsWith('P3-') && !roundIsOpen(units[unitIndex], round)) return;
   if (!file.size || audioSuffix(file, file.name) === 'audio') {
     announce('Chọn một tệp âm thanh như MP3, M4A, WAV, OGG hoặc WebM.');
     return;
@@ -1223,6 +1268,7 @@ async function saveImportedAudio(id, round, file) {
 }
 
 async function savePdf(id, round, file) {
+  if (id.startsWith('P3-')) return batchAttachRoundPdf(units[unitIndex], round, file);
   await runWrite(async () => {
     const header = await file.slice(0, 1024).text();
     if (!header.includes('%PDF-')) {
@@ -1247,6 +1293,7 @@ function pickRecorderMime() {
 }
 
 async function startRecording(id, round) {
+  if (id.startsWith('P3-') && !roundIsOpen(units[unitIndex], round)) return;
   if (!canLeave()) return;
   if (mode === 'part3' && !practiceReady(units[unitIndex])) return;
   if (!navigator.mediaDevices?.getUserMedia || !('MediaRecorder' in window)) {
@@ -1458,6 +1505,7 @@ async function init() {
     db = null;
     warn('Trình duyệt chưa bật được bộ nhớ cho trang này. Em vẫn có thể luyện và tải audio, nhưng nên mở bằng trình duyệt đầy đủ để lưu tiến độ qua nhiều buổi.');
   }
+  await auditOldFeedback();
   render();
 }
 init();
@@ -1916,16 +1964,23 @@ async function batchAttachRoundPdf(unit, round, file) {
       announce('Tệp này chưa đúng định dạng PDF.');
       return;
     }
-    const pdfBlob = file.slice(0, file.size, 'application/pdf');
-    const qList = questions(unit);
-    const now = new Date().toISOString();
-    for (const q of qList) {
-      const rec = getTake(q.id, round);
-      const patch = { pdf: pdfBlob, pdfName: file.name };
-      if (!rec.sentAt) patch.sentAt = now;
-      await patchTake(q.id, round, patch, false);
+    if (!roundIsOpen(unit, round)) {
+      announce('Hãy đính kèm PDF lượt trước để mở lượt này.');
+      return;
     }
-    announce('Đã gắn PDF góp ý chung cho cả ' + qList.length + ' câu Part 3 (Lượt ' + round + ')' + (round < 3 ? ' và mở khóa Lượt ' + (round + 1) + '!' : '!'));
+    if (!questions(unit).every(q => getTake(q.id, round).audio)) {
+      announce('Hãy thu đủ 5 câu của lượt ' + round + ' trước khi đính kèm PDF.');
+      return;
+    }
+    for (let other = 1; other <= 3; other++) {
+      if (other !== round && await samePdf(file, unitRoundFeedback(unit, other).pdf)) {
+        announce('PDF này đã thuộc lượt ' + other + '. Hãy chọn đúng góp ý cho lượt ' + round + '.');
+        return;
+      }
+    }
+    await patchTake('FEEDBACK-' + unit.id, round,
+      {pdf: file.slice(0, file.size, 'application/pdf'), pdfName: file.name, removed: false, feedbackInvalid: false}, false);
+    announce('Đã lưu PDF của chủ đề cho lượt ' + round + (round < 3 ? '. Đã mở lượt ' + (round + 1) + '.' : '. Đã hoàn tất ba lượt.'));
   });
 }
 
@@ -1933,7 +1988,7 @@ function activePart3Round(unit) {
   if (submitRoundByUnit.has(unit.id)) return submitRoundByUnit.get(unit.id);
   const qList = questions(unit);
   for (const r of [1, 2, 3]) {
-    const allPdf = qList.every(q => getTake(q.id, r).pdf);
+    const allPdf = unitRoundFeedback(unit, r).pdf && !unitRoundFeedback(unit, r).feedbackInvalid;
     if (!allPdf) return r;
   }
   return 3;
@@ -1946,7 +2001,8 @@ function renderSubmissionHub(unit) {
   const qList = questions(unit);
   const recordedCount = qList.filter(q => getTake(q.id, round).audio).length;
   const sentCount = qList.filter(q => getTake(q.id, round).sentAt).length;
-  const pdfCount = qList.filter(q => getTake(q.id, round).pdf).length;
+  const feedbackRecord = unitRoundFeedback(unit, round);
+  const pdfCount = feedbackRecord.pdf && !feedbackRecord.feedbackInvalid ? qList.length : 0;
 
   const hub = el('section', 'panel submit-hub');
   const head = el('div', 'submit-hub-head');
@@ -1957,6 +2013,7 @@ function renderSubmissionHub(unit) {
   for (const r of [1, 2, 3]) {
     const btn = el('button', 'round-pill', 'Lượt ' + r);
     btn.type = 'button';
+    btn.disabled = !roundIsOpen(unit, r);
     btn.setAttribute('aria-pressed', String(round === r));
     btn.addEventListener('click', () => {
       submitRoundByUnit.set(unit.id, r);
@@ -2014,6 +2071,17 @@ function renderSubmissionHub(unit) {
   hub.append(grid);
 
   const batch = el('div', 'submit-batch');
+  for (const r of [1, 2, 3]) {
+    const rec = unitRoundFeedback(unit, r);
+    const row = el('div', 'row');
+    row.append(el('strong', '', 'PDF chủ đề · Lượt ' + r));
+    if (rec.pdf) {
+      row.append(pdfLink('Mở PDF lượt ' + r, rec.pdf));
+      row.append(el('span', '', rec.pdfName || 'PDF góp ý'));
+      if (rec.feedbackInvalid) row.append(el('span', 'notice warning', 'PDF trùng lượt trước. Chọn lại PDF đúng lượt để tiếp tục.'));
+    } else row.append(el('span', 'muted', 'Chưa có PDF'));
+    batch.append(row);
+  }
   const canBatchSend = qList.some(q => getTake(q.id, round).audio && !getTake(q.id, round).sentAt);
   if (shadowRec.audio && !shadowRec.sentAt) {
     batch.append(button('Đánh dấu đã gửi Shadowing', async () => {
