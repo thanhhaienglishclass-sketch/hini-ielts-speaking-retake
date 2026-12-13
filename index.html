@@ -239,6 +239,8 @@ button, .button { border-radius: 9px; }
 .exam-clock { display: block; margin-top: 8px; font-size: 34px; font-variant-numeric: tabular-nums; color: var(--accent); }
 .exam-notes { display: grid; gap: 7px; margin: 14px 0; font-weight: 700; font-size: 14px; }
 .exam-notes textarea { width: 100%; padding: 11px 12px; border: 1px solid #b6c5b8; border-radius: 10px; background: #fffef2; font-size: 16px; font-weight: 400; line-height: 1.5; resize: vertical; }
+.submit-grid { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+.notice.submit-ready { background: var(--soft); color: #2b4b25; }
 .exam-notes-text { white-space: pre-wrap; }
 </style>
 </head>
@@ -567,7 +569,7 @@ button, .button { border-radius: 9px; }
             <li><strong>① Bốc đề:</strong> Mở tab <strong>Part 2</strong>, bấm <strong>Bốc đề và vào phòng thi</strong>. Mỗi Unit có 3 đề cùng chủ đề với Part 3, trang ưu tiên đề em chưa làm.</li>
             <li><strong>② Trong phòng thi:</strong> Giám khảo đọc lời dẫn → 1 phút chuẩn bị và ghi chú → nói tối đa 2 phút → 2 câu hỏi ngắn. Trang tự thu âm, không tạm dừng được. Nếu em dừng trước 1 phút, giám khảo sẽ mời nói thêm một lần.</li>
             <li><strong>③ Luyện có đồng hồ:</strong> Mở lại một đề để xem gợi ý và cụm từ, rồi luyện với đồng hồ đếm ngược. Mỗi đề lưu được 3 lần.</li>
-            <li><strong>④ Nộp bài:</strong> Bấm <strong>Tải audio</strong> và <strong>Tải file đề bài (.docx)</strong> gửi thầy qua Zalo, sau đó gắn PDF góp ý vào đúng lần đó.</li>
+            <li><strong>④ Nộp bài:</strong> Trong <strong>Hộp nộp bài gọn</strong>, bấm <strong>4. Tải audio Part 2</strong> và <strong>3. Tải file đề bài (.docx)</strong> gửi thầy qua Zalo. Khi có góp ý, bấm <strong>Đính kèm PDF góp ý Part 2</strong> ở cùng hộp.</li>
           </ul>
         </div>
       </li>
@@ -1172,6 +1174,7 @@ function renderOverview(unit) {
   if (mode === 'part2') {
     screen.append(hero, progress, tabs);
     renderPart2Overview(unit);
+    screen.append(renderSubmissionHub(unit));
     return;
   }
   screen.append(hero, progress, renderSubmissionHub(unit), tabs, title);
@@ -1546,7 +1549,7 @@ function renderTake(exercise, round, isShadow) {
         : 'Tắt bài mẫu trước khi thu. Đọc toàn bộ đoạn trong một bản.'));
       else panel.append(el('p', 'take-guide', 'Tập trả lời khoảng 30–60 giây. Bấm dừng khi đã nói hết ý.'));
       actions.append(button(record.audio ? 'Thu bản thay thế' : 'Bắt đầu ghi âm', () => {
-        if (record.audio && !window.confirm('Em đã có bản ghi ở lượt này. Ghi đè bằng bản ghi mới nhé?')) return;
+        if (hasFile(own, 'audio') && !window.confirm('Em đã có bản ghi ở lượt này. Ghi đè bằng bản ghi mới nhé?')) return;
         startRecording(exercise.id, round);
       }, !record.audio, busy || Boolean(capture)));
     }
@@ -1587,7 +1590,7 @@ function renderTake(exercise, round, isShadow) {
   if (canRecord && !recordingHere) {
     panel.append(fileField(record.audio ? 'Hoặc thay bằng audio từ thiết bị' : 'Hoặc chọn audio đã thu trên thiết bị',
       'audio/*,.m4a,.mp3,.wav,.webm,.ogg,.mp4,.caf,.3gp,.3gpp,.aac,.amr', file => {
-        if (record.audio && !window.confirm('Em đã có bản ghi ở lượt này. Thay bằng tệp audio mới nhé?')) return;
+        if (hasFile(own, 'audio') && !window.confirm('Em đã có bản ghi ở lượt này. Thay bằng tệp audio mới nhé?')) return;
         return saveImportedAudio(exercise.id, round, file);
       }, busy || Boolean(capture)));
   }
@@ -2149,7 +2152,7 @@ function renderPart2Take(card, round) {
   }
   panel.append(fileField(record.audio ? 'Hoặc thay bằng audio từ thiết bị' : 'Hoặc chọn audio đã thu trên thiết bị',
     'audio/*,.m4a,.mp3,.wav,.webm,.ogg,.mp4,.caf,.3gp,.3gpp,.aac,.amr', file => {
-      if (record.audio && !window.confirm('Lần này đã có bản ghi. Thay bằng tệp audio mới nhé?')) return;
+      if (hasFile(record, 'audio') && !window.confirm('Lần này đã có bản ghi. Thay bằng tệp audio mới nhé?')) return;
       return saveImportedAudio(card.id, round, file);
     }, locked));
 
@@ -2196,6 +2199,18 @@ async function examWait(session, ms, stop = () => false) {
   }
 }
 
+// Chờ một thao tác của trình duyệt nhưng vẫn cho hủy, và không chờ quá giới hạn.
+function examRace(session, promise, ms = Infinity) {
+  return new Promise((resolve, reject) => {
+    const limit = Date.now() + ms;
+    const timer = setInterval(() => {
+      if (session.cancelled) { clearInterval(timer); reject(new Error('cancelled')); }
+      else if (Date.now() > limit) { clearInterval(timer); reject(new Error('timeout')); }
+    }, 100);
+    promise.then(resolve, reject).finally(() => clearInterval(timer));
+  });
+}
+
 async function examSay(session, clip) {
   if (session.cancelled) throw new Error('cancelled');
   const voice = session.voice;
@@ -2207,7 +2222,7 @@ async function examSay(session, clip) {
   voice.onended = done;
   voice.onerror = done;
   try {
-    await voice.play();
+    await examRace(session, voice.play(), 5000);
   } catch {
     // Không phát được tiếng: hiện lời giám khảo bằng chữ để lượt thi vẫn tiếp tục.
     if (session.cancelled) throw new Error('cancelled');
@@ -2269,9 +2284,11 @@ async function startExam(card, practice) {
   let saved = false;
   try {
     try {
-      session.stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    } catch {
-      throw new Error('mic');
+      const request = navigator.mediaDevices.getUserMedia({ audio: true });
+      request.then(stream => { if (session.cancelled) stream.getTracks().forEach(track => track.stop()); }, () => {});
+      session.stream = await examRace(session, request);
+    } catch (error) {
+      throw session.cancelled ? error : new Error('mic');
     }
     if (session.cancelled) throw new Error('cancelled');
     navigator.wakeLock?.request('screen').then(lock => {
@@ -2408,7 +2425,7 @@ function renderExam(session) {
     notes.rows = 5;
     notes.value = session.notes;
     notes.placeholder = 'Chỉ ghi từ khóa, đừng viết cả câu';
-    notes.readOnly = stage === 'speak' || stage === 'ready';
+    notes.readOnly = stage !== 'prep';
     notes.addEventListener('input', () => { session.notes = notes.value; });
     label.append(notes);
     room.append(label);
@@ -2679,15 +2696,15 @@ function xmlEsc(text) {
 function docxPara(runs, opts = {}) {
   const list = Array.isArray(runs) ? runs : [{ text: String(runs ?? '') }];
   const pPr = [];
+  if (opts.borderBottom) {
+    pPr.push('<w:pBdr><w:bottom w:val="single" w:sz="6" w:space="4" w:color="264C39"/></w:pBdr>');
+  }
   if (opts.spaceBefore || opts.spaceAfter || opts.line) {
     const attrs = [];
     if (opts.spaceBefore) attrs.push('w:before="' + opts.spaceBefore + '"');
     if (opts.spaceAfter) attrs.push('w:after="' + opts.spaceAfter + '"');
     if (opts.line) attrs.push('w:line="' + opts.line + '" w:lineRule="auto"');
     pPr.push('<w:spacing ' + attrs.join(' ') + '/>');
-  }
-  if (opts.borderBottom) {
-    pPr.push('<w:pBdr><w:bottom w:val="single" w:sz="6" w:space="4" w:color="264C39"/></w:pBdr>');
   }
   const pPrXml = pPr.length ? '<w:pPr>' + pPr.join('') + '</w:pPr>' : '';
   const runsXml = list.map(run => {
@@ -2731,7 +2748,7 @@ async function buildUnitDocx(unit, round = 1, timestamps = null) {
   qList.forEach((q, idx) => {
     const stamp = tsMap.get(q.id);
     const titleRuns = [
-      { text: 'Câu ' + (idx + 1) + ' · ' + q.id + (stamp ? '  [Mốc audio: ' + stamp + ']' : ''), bold: true, size: 22, color: '264C39' },
+      { text: 'Câu ' + (idx + 1) + ' · ' + q.id + (stamp ? '  [Mốc audio: ' + stamp + ']' : getTake(q.id, round).audio ? '' : '  [Chưa thu]'), bold: true, size: 22, color: '264C39' },
     ];
     body.push(docxPara(titleRuns, { spaceBefore: 140, spaceAfter: 40 }));
     body.push(docxPara([{ text: q.title, bold: true, size: 22, color: '172B26' }], { spaceAfter: 40 }));
@@ -2756,17 +2773,22 @@ async function buildUnitDocx(unit, round = 1, timestamps = null) {
     ], { spaceAfter: 60 }));
   });
 
-  const triedCards = cueCards(unit).filter(card => attemptsOf(card).length);
+  const triedCards = latestPart2(unit);
+  const part2Ts = new Map(((await computeTimestamps(unit.id + ':P2', triedCards)) || []).map(item => [item.id, item.label]));
   if (triedCards.length) {
     body.push(docxPara([
-      { text: 'PHẦN 4: CUE CARD IELTS SPEAKING PART 2 (CÁC ĐỀ ĐÃ THI)', bold: true, size: 24, color: '264C39' },
+      { text: 'PHẦN 4: CUE CARD IELTS SPEAKING PART 2 (' + triedCards.length + ' ĐỀ ĐÃ THI)', bold: true, size: 24, color: '264C39' },
     ], { spaceBefore: 200, spaceAfter: 100, borderBottom: true }));
-    triedCards.forEach(card => {
-      body.push(docxPara([{ text: card.id + ' — ' + card.title, bold: true, size: 22, color: '172B26' }], { spaceBefore: 140, spaceAfter: 40 }));
+    triedCards.forEach(({ card, round: attempt }) => {
+      const take = getTake(card.id, attempt);
+      body.push(docxPara([{ text: card.id + ' · Lần ' + attempt + (triedCards.length > 1 && part2Ts.get(card.id) ? '  [Mốc audio: ' + part2Ts.get(card.id) + ']' : '')
+        + (take.speakSeconds ? '  [Nói ' + formatTime(take.speakSeconds) + ']' : ''), bold: true, size: 22, color: '264C39' }], { spaceBefore: 140, spaceAfter: 40 }));
+      body.push(docxPara([{ text: card.title, bold: true, size: 22, color: '172B26' }], { spaceAfter: 40 }));
       body.push(docxPara([{ text: 'You should say:', size: 22 }], { spaceAfter: 20 }));
       card.bullets.forEach(line => body.push(docxPara([{ text: '•  ' + line, size: 22 }], { spaceAfter: 20 })));
       body.push(docxPara([{ text: 'and ' + card.explain + '.', size: 22 }], { spaceAfter: 60 }));
-      body.push(docxPara([{ text: 'Câu hỏi ngắn: ', italic: true, size: 20, color: '4B6258' }, { text: card.follow.join('  '), size: 20 }], { spaceAfter: 100 }));
+      body.push(docxPara([{ text: 'Câu hỏi ngắn: ', italic: true, size: 20, color: '4B6258' }, { text: card.follow.join('  '), size: 20 }], { spaceAfter: 60 }));
+      if (take.notes) body.push(docxPara([{ text: 'Ghi chú của học viên: ', italic: true, size: 20, color: '4B6258' }, { text: take.notes.replace(/\s*\n\s*/g, ' / '), size: 20 }], { spaceAfter: 100 }));
     });
   }
 
@@ -2783,7 +2805,7 @@ async function buildUnitDocx(unit, round = 1, timestamps = null) {
   const docXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
     + '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'
     + body.join('')
-    + '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134"/></w:sectPr>'
+    + '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr>'
     + '</w:body></w:document>';
 
   return makeZip([
@@ -2793,12 +2815,22 @@ async function buildUnitDocx(unit, round = 1, timestamps = null) {
   ], 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
 }
 
-async function computePart3Timestamps(unit, round) {
-  const cached = mergedTimestamps.get(unit.id + ':' + round);
-  if (cached) return cached;
-  const ready = questions(unit)
+function latestPart2(unit) {
+  return cueCards(unit).map(card => {
+    const round = attemptsOf(card).slice(-1)[0];
+    return { id: card.id, title: card.title, card, round, blob: round ? getTake(card.id, round).audio : null };
+  }).filter(item => Boolean(item.blob));
+}
+
+function computePart3Timestamps(unit, round) {
+  return computeTimestamps(unit.id + ':' + round, questions(unit)
     .map(q => ({ id: q.id, title: q.title, blob: getTake(q.id, round).audio }))
-    .filter(item => Boolean(item.blob));
+    .filter(item => Boolean(item.blob)));
+}
+
+async function computeTimestamps(cacheKey, ready) {
+  const cached = mergedTimestamps.get(cacheKey);
+  if (cached) return cached;
   if (!ready.length) return null;
   const AC = window.AudioContext || window.webkitAudioContext;
   if (!AC) return null;
@@ -2815,7 +2847,7 @@ async function computePart3Timestamps(unit, round) {
       cursor += Math.max(1, Math.ceil(buf.duration * sampleRate));
       if (i < ready.length - 1) cursor += gapSamples;
     }
-    mergedTimestamps.set(unit.id + ':' + round, out);
+    mergedTimestamps.set(cacheKey, out);
     return out;
   } catch {
     return null;
@@ -2831,8 +2863,8 @@ async function downloadUnitDocx(unit, round = 1) {
   try {
     const timestamps = await computePart3Timestamps(unit, round);
     const docx = await buildUnitDocx(unit, round, timestamps);
-    triggerDownload(docx, unit.id + '-De-bai-va-Cau-hoi.docx');
-    announce('Đã tải ' + unit.id + '-De-bai-va-Cau-hoi.docx (gồm 4 bài Shadowing + 5 câu Part 3).');
+    triggerDownload(docx, unit.id + '-De-bai-Luot-' + round + '.docx');
+    announce('Đã tải ' + unit.id + '-De-bai-Luot-' + round + '.docx (4 bài Shadowing + 5 câu Part 3' + (latestPart2(unit).length ? ' + ' + latestPart2(unit).length + ' đề Part 2' : '') + ').');
   } catch {
     announce('Chưa tạo được tệp Word (.docx). Em thử lại nhé.');
   } finally {
@@ -2872,6 +2904,59 @@ async function downloadMergedPart3(unit, round) {
   }
 }
 
+async function downloadMergedPart2(unit) {
+  if (!canLeave()) return;
+  const items = latestPart2(unit);
+  if (!items.length) return;
+  if (items.length === 1) {
+    await downloadPlayableAudio(items[0].blob, items[0].id + '-lan-' + items[0].round, getTake(items[0].id, items[0].round).audioName);
+    return;
+  }
+  busy = true;
+  render();
+  try {
+    const { blob, timestamps } = await mergeAudioBlobs(items);
+    mergedTimestamps.set(unit.id + ':P2', timestamps);
+    triggerDownload(blob, unit.id + '-Part2-' + items.length + '-de.wav');
+    announce('Đã gộp ' + items.length + ' đề Part 2 (' + timestamps.map(t => t.id.slice(-1) + ' ' + t.label).join(' · ') + ').');
+  } catch {
+    announce('Không gộp được audio Part 2. Em mở từng đề và bấm Tải audio nhé.');
+  } finally {
+    busy = false;
+    render();
+  }
+}
+
+async function batchMarkPart2Sent(unit) {
+  if (!canLeave()) return;
+  await runWrite(async () => {
+    const now = new Date().toISOString();
+    for (const item of latestPart2(unit)) {
+      if (!getTake(item.id, item.round).sentAt) await patchTake(item.id, item.round, { sentAt: now }, false);
+    }
+    announce('Đã đánh dấu gửi Part 2. Khi nhận PDF, em đính kèm ngay tại hộp này.');
+  });
+}
+
+async function batchAttachPart2Pdf(unit, file) {
+  if (!file || !canLeave()) return;
+  const items = latestPart2(unit);
+  if (items.some(item => hasFile(getTake(item.id, item.round), 'pdf'))
+    && !window.confirm('Có đề Part 2 đã gắn PDF. Thay bằng tệp "' + file.name + '" cho cả ' + items.length + ' đề?')) return;
+  await runWrite(async () => {
+    const header = await file.slice(0, 1024).text();
+    if (!header.includes('%PDF-')) {
+      announce('Tệp này chưa đúng định dạng PDF.');
+      return;
+    }
+    let saved = true;
+    for (const item of items) {
+      saved = await patchTake(item.id, item.round, { pdf: file.slice(0, file.size, 'application/pdf'), pdfName: file.name }, false) && saved;
+    }
+    announce(saved ? 'Đã gắn PDF cho ' + items.length + ' đề Part 2.' : 'CHƯA lưu được PDF vào máy. Em giữ lại tệp gốc nhé.');
+  });
+}
+
 async function batchMarkRoundSent(unit, round) {
   if (!canLeave()) return;
   const qList = questions(unit);
@@ -2907,15 +2992,18 @@ async function batchAttachRoundPdf(unit, round, file) {
     const missing = questions(unit).filter(q => !getTake(q.id, round).audio).length;
     if (missing && !window.confirm('Trên máy này còn thiếu audio của ' + missing + ' câu lượt ' + round
       + '. Chỉ tiếp tục nếu em đã nộp đủ bài và thầy đã chấm lượt này. Vẫn gắn PDF?')) return;
+    const existing = unitRoundFeedback(unit, round);
+    if (existing.pdf && !existing.feedbackInvalid
+      && !window.confirm('Lượt ' + round + ' đã có PDF "' + (existing.pdfName || 'góp ý') + '". Thay bằng "' + file.name + '"?')) return;
     for (let other = 1; other <= 3; other++) {
       if (other !== round && await samePdf(file, unitRoundFeedback(unit, other).pdf)) {
         announce('PDF này đã thuộc lượt ' + other + '. Hãy chọn đúng góp ý cho lượt ' + round + '.');
         return;
       }
     }
-    await patchTake('FEEDBACK-' + unit.id, round,
+    const saved = await patchTake('FEEDBACK-' + unit.id, round,
       {pdf: file.slice(0, file.size, 'application/pdf'), pdfName: file.name, removed: false, feedbackInvalid: false}, false);
-    announce('Đã lưu PDF của chủ đề cho lượt ' + round + (round < 3 ? '. Đã mở lượt ' + (round + 1) + '.' : '. Đã hoàn tất ba lượt.'));
+    announce(!saved ? 'CHƯA lưu được PDF vào máy. Em giữ lại tệp gốc và thử gắn lại nhé.' : 'Đã lưu PDF của chủ đề cho lượt ' + round + (round < 3 ? '. Đã mở lượt ' + (round + 1) + '.' : '. Đã hoàn tất ba lượt.'));
   });
 }
 
@@ -2943,7 +3031,7 @@ function renderSubmissionHub(unit) {
 
   const hub = el('section', 'panel submit-hub');
   const head = el('div', 'submit-hub-head');
-  head.append(el('h3', '', 'Hộp nộp bài gọn · 3 tệp gửi thầy (Zalo)'));
+  head.append(el('h3', '', 'Hộp nộp bài gọn · Tệp gửi thầy (Zalo)'));
   const pills = el('div', 'round-pills');
   pills.setAttribute('role', 'group');
   pills.setAttribute('aria-label', 'Chọn lượt Part 3 để gộp nộp bài');
@@ -2961,7 +3049,14 @@ function renderSubmissionHub(unit) {
   }
   head.append(pills);
   hub.append(head);
-  hub.append(el('p', 'submit-hub-sub', 'Khi gửi bài qua Zalo cho thầy, em chỉ cần tải đúng 3 tệp bên dưới: (1) 1 audio Shadowing, (2) 1 audio Part 3 đã gộp cả 5 câu, và (3) 1 file Word đề bài (.docx).'));
+  hub.append(el('p', 'submit-hub-sub', 'Khi gửi bài qua Zalo cho thầy, em tải các tệp bên dưới: (1) audio Shadowing, (2) audio Part 3 đã gộp 5 câu, (3) file Word đề bài (.docx) và (4) audio Part 2 nếu em đã thi.'));
+  const part2Items = latestPart2(unit);
+  const lacking = [];
+  if (!shadowRec.audio) lacking.push('Shadowing');
+  if (recordedCount < qList.length) lacking.push((qList.length - recordedCount) + ' câu Part 3 lượt ' + round);
+  hub.append(el('p', 'notice ' + (lacking.length ? 'warning' : 'submit-ready'), lacking.length
+    ? 'Chưa đủ bài để nộp. Còn thiếu: ' + lacking.join(', ') + '.'
+    : 'Đã đủ Shadowing và 5 câu Part 3 lượt ' + round + '. Em tải các tệp rồi gửi thầy nhé.'));
 
   const grid = el('div', 'submit-grid');
 
@@ -3000,12 +3095,24 @@ function renderSubmissionHub(unit) {
     el('span', 'submit-num', 'Tệp 3 · Đề bài Word'),
     el('strong', '', 'File .docx bài đọc & 5 câu hỏi'),
     pill('Sẵn sàng tải', 'good'),
-    el('small', '', 'Gồm đủ 4 bài đọc Shadowing, 5 câu hỏi Part 3 (kèm mốc giờ nếu đã gộp audio) & 10 collocations.'),
+    el('small', '', 'Gồm đủ 4 bài đọc Shadowing, 5 câu hỏi Part 3 (kèm mốc giờ nếu đã gộp audio) & 10 collocations, cùng các đề Part 2 đã thi.'),
   );
   const btn3 = button('3. Tải file đề bài (.docx)', () => downloadUnitDocx(unit, round), true, busy || Boolean(capture));
   card3.append(top3, btn3);
 
-  grid.append(card1, card2, card3);
+  const card4 = el('div', 'submit-card');
+  const top4 = el('div', 'submit-card-top');
+  const part2Pdf = part2Items.filter(item => getTake(item.id, item.round).pdf).length;
+  const part2Sent = part2Items.filter(item => getTake(item.id, item.round).sentAt).length;
+  top4.append(
+    el('span', 'submit-num', 'Tệp 4 · Audio Part 2'),
+    el('strong', '', 'Lần thi mới nhất của mỗi đề'),
+    pill(part2Items.length + '/' + cueCards(unit).length + ' đề đã thi' + (part2Items.length && part2Pdf === part2Items.length ? ' · Có PDF' : part2Items.length && part2Sent === part2Items.length ? ' · Đã gửi' : ''),
+      part2Items.length ? 'good' : ''),
+    el('small', '', part2Items.length > 1 ? 'Tự động ghép các đề thành 1 file, mốc giờ từng đề có trong file Word.' : 'Thi ở tab Part 2 rồi quay lại đây tải.'),
+  );
+  card4.append(top4, button('4. Tải audio Part 2', () => downloadMergedPart2(unit), part2Items.length > 0, busy || Boolean(capture) || !part2Items.length));
+  grid.append(card1, card2, card3, card4);
   hub.append(grid);
 
   const batch = el('div', 'submit-batch');
@@ -3045,6 +3152,14 @@ function renderSubmissionHub(unit) {
     ),
     el('p', 'submit-batch-note', 'Mẹo: Khi thầy trả 1 file PDF góp ý chung cho cả 5 câu Part 3 Lượt ' + round + ', em gắn 1 lần ở đây để mở khóa Lượt ' + Math.min(3, round + 1) + ' cho cả 5 câu cùng lúc.'),
   );
+  if (part2Items.length) {
+    batch.append(
+      button(part2Sent === part2Items.length ? '✓ Đã đánh dấu gửi Part 2' : 'Đánh dấu đã gửi Part 2', () => batchMarkPart2Sent(unit), false,
+        busy || Boolean(capture) || part2Sent === part2Items.length),
+      fileField(part2Pdf ? 'Thay PDF góp ý Part 2' : 'Đính kèm PDF góp ý Part 2 (' + part2Items.length + ' đề mới nhất)',
+        'application/pdf,.pdf', file => batchAttachPart2Pdf(unit, file), busy || Boolean(capture)),
+    );
+  }
   hub.append(batch);
   return hub;
 }
