@@ -563,6 +563,7 @@ let gameDirty = false;
 let toastTimer;
 let busy = false;
 let db;
+let ready = false;
 let activeExercise = null;
 let gameStage = null;
 let mode = 'shadow';
@@ -621,22 +622,159 @@ function warn(text) {
   storageError.hidden = false;
 }
 
+const DRAFT_PREFIX = 'DRAFT~';
+const drafts = new Map();
+let needsSync = false;
+
+function withTimeout(promise, ms) {
+  let timer;
+  return Promise.race([
+    promise,
+    new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('Storage timeout')), ms); }),
+  ]).finally(() => clearTimeout(timer));
+}
+
 function openStorage() {
-  return new Promise((resolve, reject) => {
+  return withTimeout(new Promise((resolve, reject) => {
     const request = indexedDB.open('hini-speaking-retake-2027', 1);
     request.onupgradeneeded = () => request.result.createObjectStore('takes', { keyPath: 'key' });
-    request.onsuccess = () => resolve(request.result);
+    request.onsuccess = () => {
+      const opened = request.result;
+      opened.onclose = () => { if (db === opened) db = null; };
+      opened.onversionchange = () => { opened.close(); if (db === opened) db = null; };
+      resolve(opened);
+    };
     request.onerror = () => reject(request.error);
     request.onblocked = () => reject(new Error('Database blocked'));
+  }), 8000);
+}
+
+// Safari có thể ngắt kết nối bộ nhớ khi chuyển app: mở lại rồi thử thêm lần nữa.
+async function withStorage(work) {
+  let lastError;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      if (!db) db = await openStorage();
+      return await withTimeout(work(db), 20000);
+    } catch (error) {
+      lastError = error;
+      try { db?.close(); } catch {}
+      db = null;
+      await new Promise(resolve => setTimeout(resolve, 150 * (attempt + 1)));
+    }
+  }
+  throw lastError;
+}
+
+function requestResult(request) {
+  return new Promise((resolve, reject) => {
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
   });
 }
 
-function readTakes() {
-  return new Promise((resolve, reject) => {
-    const request = db.transaction('takes').objectStore('takes').getAll();
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
-  });
+async function readTakes() {
+  try {
+    return { records: await withStorage(conn => requestResult(conn.transaction('takes').objectStore('takes').getAll())), failed: 0 };
+  } catch {
+    // Một mục hỏng không được làm mất các mục còn lại.
+    const keys = await withStorage(conn => requestResult(conn.transaction('takes').objectStore('takes').getAllKeys()));
+    const records = [];
+    let failed = 0;
+    for (const key of keys) {
+      try {
+        const record = await withStorage(conn => requestResult(conn.transaction('takes').objectStore('takes').get(key)));
+        if (record) records.push(record);
+      } catch { failed++; }
+    }
+    return { records, failed };
+  }
+}
+
+function splitKey(key) {
+  const sep = key.lastIndexOf(':');
+  return [key.slice(0, sep), Number(key.slice(sep + 1))];
+}
+
+async function syncTakes() {
+  const { records, failed } = await readTakes();
+  let changed = false;
+  for (const record of records) {
+    if (record.key.startsWith(DRAFT_PREFIX)) {
+      const key = record.key.slice(DRAFT_PREFIX.length);
+      if (drafts.get(key)?.rev !== record.rev) { drafts.set(key, record); changed = true; }
+      continue;
+    }
+    const current = takes.get(record.key);
+    if (current && (current.notSaved || current.rev === record.rev)) continue;
+    takes.set(record.key, record);
+    changed = true;
+  }
+  if (changed) mergedTimestamps.clear();
+  needsSync = false;
+  return { changed, failed };
+}
+
+async function flushUnsaved() {
+  const waiting = [...takes.values()].filter(record => record.notSaved);
+  if (!waiting.length) return false;
+  for (const record of waiting) {
+    const [id, round] = splitKey(record.key);
+    if (!await patchTake(id, round, {}, false)) return false;
+    if (record.pending?.audio) await removeDraft(record.key);
+  }
+  storageError.hidden = true;
+  announce('Đã lưu lại được các bài đang tạm giữ.');
+  return true;
+}
+
+let recovering = false;
+async function recoverStorage() {
+  if (recovering || busy || capture || document.visibilityState === 'hidden') return;
+  recovering = true;
+  try {
+    const flushed = await flushUnsaved();
+    const wasOffline = needsSync;
+    const { changed } = await syncTakes();
+    if (wasOffline) storageError.hidden = true;
+    const playing = playback && !playback.paused;
+    if ((flushed || changed) && !busy && !capture && !gameDirty && !playing) render();
+  } catch {
+    needsSync = true;
+  } finally {
+    recovering = false;
+  }
+}
+document.addEventListener('visibilitychange', recoverStorage);
+window.addEventListener('pageshow', event => { if (event.persisted) recoverStorage(); });
+setInterval(() => {
+  if (needsSync || [...takes.values()].some(record => record.notSaved)) recoverStorage();
+}, 15000);
+
+function newRev() {
+  return Date.now() + '-' + Math.random().toString(36).slice(2);
+}
+
+function saveDraft(key, blob) {
+  const record = { key: DRAFT_PREFIX + key, audio: blob, savedAt: new Date().toISOString(), rev: newRev() };
+  return withStorage(conn => new Promise((resolve, reject) => {
+    const txn = conn.transaction('takes', 'readwrite');
+    txn.oncomplete = resolve;
+    txn.onabort = txn.onerror = () => reject(txn.error);
+    txn.objectStore('takes').put(record);
+  }));
+}
+
+async function removeDraft(key) {
+  drafts.delete(key);
+  try {
+    await withStorage(conn => new Promise((resolve, reject) => {
+      const txn = conn.transaction('takes', 'readwrite');
+      txn.oncomplete = resolve;
+      txn.onabort = txn.onerror = () => reject(txn.error);
+      txn.objectStore('takes').delete(DRAFT_PREFIX + key);
+    }));
+  } catch {}
 }
 
 function getTake(id, round) {
@@ -645,24 +783,40 @@ function getTake(id, round) {
 }
 
 function pendingData(record) {
-  return record.notSaved ? ' · tạm lưu' : '';
+  return record.notSaved ? ' · CHƯA LƯU VÀO MÁY' : '';
 }
 
 async function patchTake(id, round, changes, redraw = true) {
   const current = getTake(id, round);
-  const updated = { ...current, ...changes, notSaved: false };
+  const wanted = { ...(current.pending || {}), ...changes };
+  let updated;
   try {
-    if (!db) throw new Error('Storage unavailable');
-    await new Promise((resolve, reject) => {
-      const txn = db.transaction('takes', 'readwrite');
-      txn.oncomplete = resolve;
-      txn.onabort = () => reject(txn.error);
-      txn.onerror = () => reject(txn.error);
-      txn.objectStore('takes').put(updated);
-    });
+    // Luôn gộp vào bản mới nhất trong bộ nhớ để tab cũ không ghi đè tab mới.
+    updated = await withStorage(conn => new Promise((resolve, reject) => {
+      const txn = conn.transaction('takes', 'readwrite');
+      const store = txn.objectStore('takes');
+      let next;
+      const write = base => {
+        next = { ...base, ...wanted, key: current.key, rev: newRev() };
+        delete next.notSaved;
+        delete next.pending;
+        store.put(next);
+      };
+      txn.oncomplete = () => resolve(next);
+      txn.onabort = () => reject(txn.error || new Error('Storage aborted'));
+      const request = store.get(current.key);
+      request.onsuccess = () => {
+        try { write(request.result || current); } catch (error) { reject(error); try { txn.abort(); } catch {} }
+      };
+      request.onerror = event => {
+        event.preventDefault();
+        event.stopPropagation();
+        try { write(current); } catch (error) { reject(error); }
+      };
+    }));
   } catch {
-    updated.notSaved = true;
-    warn('Trình duyệt chưa lưu được một số tệp. Hãy tải tệp vừa thêm trước khi đóng trang. Bài đang mở vẫn dùng được.');
+    updated = { ...current, ...changes, notSaved: true, pending: wanted };
+    warn('CHƯA LƯU ĐƯỢC VÀO MÁY: hãy bấm tải audio/tệp vừa thêm về máy trước khi đóng hoặc tải lại trang. Trang sẽ tự thử lưu lại.');
   }
   takes.set(updated.key, updated);
   if ('audio' in changes) mergedTimestamps.clear();
@@ -736,6 +890,7 @@ function renderNav() {
 }
 
 function render() {
+  try { if (ready) localStorage.setItem('hini-last-unit', units[unitIndex].id); } catch {}
   renderNav();
   screen.replaceChildren();
   if (gameStage) renderGame(units[unitIndex], gameStage);
@@ -901,7 +1056,7 @@ function renderExercise(exercise) {
     hint.append(English);
     screen.append(hint);
   } else {
-    const nextStage = stageComplete(units[unitIndex], 1) ? 2 : 1;
+    const nextStage = stagePassed(units[unitIndex], 1) ? 2 : 1;
     const gate = el('div', 'notice warning row');
     gate.append(el('span', '', 'Hoàn thành 2 game collocation của unit để mở ghi âm.'), gameButton(nextStage));
     screen.append(gate);
@@ -1127,7 +1282,46 @@ function renderTake(exercise, round, isShadow) {
 
   if (locked) {
     panel.append(el('p', 'take-guide', 'Đính kèm PDF góp ý của lượt ' + (round - 1) + ' để mở lượt này.'));
+    if (own.audio) {
+      panel.append(el('p', 'take-guide', 'Bài em đã thu ở lượt này vẫn còn, em nghe và tải được bên dưới.'));
+      const player = el('audio');
+      player.controls = true;
+      player.preload = 'metadata';
+      player.src = urlFor(own.audio);
+      registerAudio(player);
+      const row = el('div', 'row');
+      row.append(button('Tải audio câu này', () => downloadPlayableAudio(own.audio, exercise.id + '-luot-' + round, own.audioName), false, busy || Boolean(capture)));
+      panel.append(player, row);
+    }
     return;
+  }
+
+  const draft = drafts.get(exercise.id + ':' + round);
+  if (draft?.audio && !recordingHere) {
+    const box = el('div', 'notice warning');
+    box.append(el('p', '', 'Có một bản thu dở được giữ lại từ lần trước (trang bị đóng khi đang thu).'));
+    const player = el('audio');
+    player.controls = true;
+    player.preload = 'metadata';
+    player.src = urlFor(draft.audio);
+    registerAudio(player);
+    const row = el('div', 'row');
+    row.append(
+      button('Dùng bản này', async () => {
+        if (!canLeave()) return;
+        if (own.audio && !window.confirm('Lượt này đã có bản ghi. Thay bằng bản thu dở này nhé?')) return;
+        await runWrite(async () => {
+          if (await patchTake(exercise.id, round, { audio: draft.audio, audioName: '', sentAt: null })) await removeDraft(exercise.id + ':' + round);
+          announce('Đã dùng bản thu được giữ lại.');
+        });
+      }, true, busy || Boolean(capture)),
+      button('Bỏ bản này', async () => {
+        if (!canLeave() || !window.confirm('Xóa hẳn bản thu dở này?')) return;
+        await runWrite(() => removeDraft(exercise.id + ':' + round));
+      }, false, busy || Boolean(capture)),
+    );
+    box.append(player, row);
+    panel.append(box);
   }
 
   if (round > 1) {
@@ -1201,7 +1395,7 @@ function renderTake(exercise, round, isShadow) {
       }, busy || Boolean(capture)));
   }
 
-  if (record.sentAt) {
+  if (record.sentAt || record.pdf) {
     const feedback = el('div', 'feedback');
     feedback.append(el('h4', '', 'PDF góp ý · Lượt ' + round));
     if (record.pdf) {
@@ -1262,8 +1456,9 @@ async function saveImportedAudio(id, round, file) {
     return;
   }
   await runWrite(async () => {
-    const saved = await patchTake(id, round, { audio: file, audioName: file.name });
-    announce(saved ? 'Đã lưu audio.' : 'Audio đang mở tạm. Hãy tải xuống trước khi đóng trang.');
+    const saved = await patchTake(id, round, { audio: file, audioName: file.name, sentAt: null });
+    if (id.startsWith('P3-')) submitRoundByUnit.set(units[unitIndex].id, round);
+    announce(saved ? 'Đã lưu audio.' : 'CHƯA lưu được vào máy. Em giữ lại tệp gốc nhé.');
   });
 }
 
@@ -1310,15 +1505,43 @@ async function startRecording(id, round) {
     const preferredMime = pickRecorderMime();
     const recorder = preferredMime ? new MediaRecorder(stream, { mimeType: preferredMime }) : new MediaRecorder(stream);
     const chunks = [];
-    const session = { id, round, recorder, stream, startedAt: Date.now(), error: false };
-    recorder.addEventListener('dataavailable', event => { if (event.data.size) chunks.push(event.data); });
-    recorder.addEventListener('stop', () => saveRecording(session, chunks), { once: true });
+    const session = { id, round, recorder, stream, startedAt: Date.now(), error: false, draft: Promise.resolve(), draftAt: Date.now() };
+    const key = id + ':' + round;
+    const storeDraft = () => {
+      if (session.drafting || session.finished || !chunks.length) return;
+      session.drafting = true;
+      session.draftAt = Date.now();
+      const type = chunks.find(chunk => chunk.type)?.type || recorder.mimeType;
+      session.draft = saveDraft(key, new Blob(chunks, { type })).catch(() => {}).finally(() => { session.drafting = false; });
+    };
+    recorder.addEventListener('dataavailable', event => {
+      if (event.data.size) chunks.push(event.data);
+      // Lưu nháp mỗi 5 giây để trang bị tắt đột ngột vẫn cứu được bài.
+      if (Date.now() - session.draftAt >= 5000 || (chunks.length === 2) || document.visibilityState === 'hidden') storeDraft();
+    });
+    session.finish = () => {
+      if (session.finished) return;
+      session.finished = true;
+      saveRecording(session, chunks);
+    };
+    recorder.addEventListener('stop', session.finish, { once: true });
     recorder.addEventListener('error', () => {
       session.error = true;
       stopRecording();
+      setTimeout(session.finish, 1500);
     }, { once: true });
+    for (const track of stream.getAudioTracks()) {
+      track.addEventListener('mute', () => {
+        if (capture === session) announce('Micro đang bị ngắt (cuộc gọi hoặc chuyển app). Em dừng rồi nghe lại bản ghi nhé.');
+      });
+    }
     recorder.start(1000);
     capture = session;
+    navigator.storage?.persist?.().catch(() => {});
+    navigator.wakeLock?.request('screen').then(lock => {
+      if (capture === session) session.wakeLock = lock;
+      else lock.release();
+    }).catch(() => {});
     try {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (AC) {
@@ -1357,24 +1580,33 @@ async function startRecording(id, round) {
 }
 
 function stopRecording() {
-  if (capture && capture.recorder.state !== 'inactive') capture.recorder.stop();
+  if (!capture) return;
+  const session = capture;
+  if (session.recorder.state !== 'inactive') session.recorder.stop();
+  setTimeout(session.finish, 3000);
 }
 
 async function saveRecording(session, chunks) {
   clearInterval(session.timer);
   if (session.audioCtx) session.audioCtx.close().catch(() => {});
   session.stream.getTracks().forEach(track => track.stop());
+  session.wakeLock?.release().catch(() => {});
   capture = null;
   const type = chunks.find(chunk => chunk.type)?.type || session.recorder.mimeType;
   const blob = new Blob(chunks, { type });
-  if (session.error || !blob.size) {
+  if (!blob.size) {
     render();
     announce('Audio chưa thu được. Em thử lại hoặc chọn tệp đã thu trên thiết bị.');
     return;
   }
   await runWrite(async () => {
-    const saved = await patchTake(session.id, session.round, { audio: blob, audioName: '' });
-    announce(saved ? 'Đã lưu audio. Em có thể nghe lại và tải xuống.' : 'Audio đang mở tạm. Hãy tải xuống trước khi đóng trang.');
+    await session.draft;
+    const saved = await patchTake(session.id, session.round, { audio: blob, audioName: '', sentAt: null });
+    if (saved) await removeDraft(session.id + ':' + session.round);
+    if (session.id.startsWith('P3-')) submitRoundByUnit.set(units[unitIndex].id, session.round);
+    announce(!saved ? 'CHƯA lưu được vào máy. Em bấm tải audio về ngay, trước khi đóng trang.'
+      : session.error ? 'Micro bị ngắt giữa chừng. Đã lưu phần thu được, em nghe lại để kiểm tra nhé.'
+      : 'Đã lưu audio. Em có thể nghe lại và tải xuống.');
   });
 }
 
@@ -1401,6 +1633,8 @@ async function exportBackup() {
     for (const rec of takes.values()) {
       const copy = { ...rec };
       delete copy.notSaved;
+      delete copy.pending;
+      delete copy.rev;
       if (rec.audio instanceof Blob) {
         copy.audioB64 = await blobToBase64(rec.audio);
         copy.audioType = rec.audio.type || 'audio/webm';
@@ -1433,8 +1667,15 @@ async function importBackup(file) {
       return;
     }
     let count = 0;
+    let failed = 0;
+    const filled = value => Array.isArray(value) ? value.length > 0 : Boolean(value);
+    const clashes = data.items.filter(raw => raw && typeof raw.key === 'string' && (
+      (raw.audioB64 && takes.get(raw.key)?.audio) || (raw.pdfB64 && takes.get(raw.key)?.pdf)
+      || ['stage1', 'stage2'].some(stage => filled(raw[stage]) && filled(takes.get(raw.key)?.[stage])))).length;
+    const overwrite = clashes > 0 && window.confirm(clashes + ' mục trong tệp sao lưu đã có bài trên máy này.\n\n'
+      + 'OK = GHI ĐÈ bài trên máy bằng bài trong tệp sao lưu.\nHủy = GIỮ bài trên máy, chỉ thêm phần còn thiếu.');
     for (const raw of data.items) {
-      if (!raw || typeof raw.key !== 'string') continue;
+      if (!raw || typeof raw.key !== 'string' || raw.key.startsWith(DRAFT_PREFIX)) continue;
       const rec = { ...raw, notSaved: false };
       if (typeof raw.audioB64 === 'string') {
         rec.audio = base64ToBlob(raw.audioB64, raw.audioType);
@@ -1450,11 +1691,21 @@ async function importBackup(file) {
       if (sep > 0) {
         const id = rec.key.slice(0, sep);
         const round = Number(rec.key.slice(sep + 1));
-        await patchTake(id, round, rec, false);
-        count++;
+        delete rec.notSaved;
+        delete rec.pending;
+        delete rec.rev;
+        if (!overwrite) {
+          const current = getTake(id, round);
+          for (const field of Object.keys(rec)) {
+            if (filled(current[field]) || (current.audio && ['sentAt', 'audioName'].includes(field))
+              || (current.pdf && ['removed', 'feedbackInvalid', 'pdfName'].includes(field))) delete rec[field];
+          }
+        }
+        if (await patchTake(id, round, rec, false)) count++;
+        else failed++;
       }
     }
-    announce('Đã khôi phục thành công ' + count + ' mục tiến độ!');
+    announce(failed ? 'Chưa lưu được ' + failed + ' mục. Giữ lại tệp sao lưu và thử lại.' : 'Đã khôi phục thành công ' + count + ' mục tiến độ!');
   });
 }
 
@@ -1498,15 +1749,26 @@ async function init() {
       : 'Em đang mở trang bên trong ứng dụng chat (Zalo/Messenger). Hãy bấm dấu ba chấm → "Mở bằng Safari / Chrome" để bật được Micro và lưu bài lâu dài.');
   }
   try {
-    db = await openStorage();
-    const records = await readTakes();
-    for (const record of records) takes.set(record.key, record);
+    const { failed } = await syncTakes();
+    if (failed) warn('Có ' + failed + ' mục cũ không đọc được. Các bài còn lại vẫn đầy đủ.');
   } catch {
     db = null;
-    warn('Trình duyệt chưa bật được bộ nhớ cho trang này. Em vẫn có thể luyện và tải audio, nhưng nên mở bằng trình duyệt đầy đủ để lưu tiến độ qua nhiều buổi.');
+    needsSync = true;
+    warn('Trình duyệt chưa đọc được bộ nhớ nên bài cũ tạm thời chưa hiện. Em thử tải lại trang. Nếu vẫn vậy, hãy mở bằng Safari/Chrome và tải audio về ngay sau khi thu.');
   }
-  await auditOldFeedback();
+  try { await auditOldFeedback(); } catch {}
+  try {
+    const last = units.findIndex(unit => unit.id === localStorage.getItem('hini-last-unit'));
+    const unfinished = last >= 0 && last < unitIndex && questions(units[last]).some(q => [1, 2, 3].some(r => getTake(q.id, r).audio))
+      && !unitRoundFeedback(units[last], 3).pdf;
+    if (unfinished) {
+      announce('Đang mở lại Unit ' + (last + 1) + ' em làm dở. Unit theo lịch hôm nay là Unit ' + (unitIndex + 1) + '.');
+      unitIndex = last;
+    }
+  } catch {}
+  ready = true;
   render();
+  if (drafts.size) announce('Có bản thu dở được giữ lại ở: ' + [...drafts.keys()].map(key => key.replace(':', ' lượt ')).join(', ') + '.');
 }
 init();
 
@@ -1968,10 +2230,9 @@ async function batchAttachRoundPdf(unit, round, file) {
       announce('Hãy đính kèm PDF lượt trước để mở lượt này.');
       return;
     }
-    if (!questions(unit).every(q => getTake(q.id, round).audio)) {
-      announce('Hãy thu đủ 5 câu của lượt ' + round + ' trước khi đính kèm PDF.');
-      return;
-    }
+    const missing = questions(unit).filter(q => !getTake(q.id, round).audio).length;
+    if (missing && !window.confirm('Trên máy này còn thiếu audio của ' + missing + ' câu lượt ' + round
+      + '. Chỉ tiếp tục nếu em đã nộp đủ bài và thầy đã chấm lượt này. Vẫn gắn PDF?')) return;
     for (let other = 1; other <= 3; other++) {
       if (other !== round && await samePdf(file, unitRoundFeedback(unit, other).pdf)) {
         announce('PDF này đã thuộc lượt ' + other + '. Hãy chọn đúng góp ý cho lượt ' + round + '.');
@@ -1987,9 +2248,11 @@ async function batchAttachRoundPdf(unit, round, file) {
 function activePart3Round(unit) {
   if (submitRoundByUnit.has(unit.id)) return submitRoundByUnit.get(unit.id);
   const qList = questions(unit);
+  const hasAudio = r => qList.some(q => getTake(q.id, r).audio);
   for (const r of [1, 2, 3]) {
     const allPdf = unitRoundFeedback(unit, r).pdf && !unitRoundFeedback(unit, r).feedbackInvalid;
-    if (!allPdf) return r;
+    // Giữ nguyên lượt vừa thu cho tới khi lượt kế tiếp có bài, tránh hiện 0/5 như bị mất.
+    if (!allPdf) return r > 1 && !hasAudio(r) && hasAudio(r - 1) ? r - 1 : r;
   }
   return 3;
 }
@@ -2011,9 +2274,10 @@ function renderSubmissionHub(unit) {
   pills.setAttribute('role', 'group');
   pills.setAttribute('aria-label', 'Chọn lượt Part 3 để gộp nộp bài');
   for (const r of [1, 2, 3]) {
-    const btn = el('button', 'round-pill', 'Lượt ' + r);
+    const done = qList.filter(q => getTake(q.id, r).audio).length;
+    const btn = el('button', 'round-pill', 'Lượt ' + r + ' · ' + done + '/' + qList.length);
     btn.type = 'button';
-    btn.disabled = !roundIsOpen(unit, r);
+    btn.disabled = !roundIsOpen(unit, r) && !done;
     btn.setAttribute('aria-pressed', String(round === r));
     btn.addEventListener('click', () => {
       submitRoundByUnit.set(unit.id, r);
@@ -2155,12 +2419,16 @@ function stageComplete(unit, stage) {
   return acceptedCount(unit, stage) === unit.collocations.length;
 }
 
+function stagePassed(unit, stage) {
+  return stageComplete(unit, stage) || Boolean(getTake('VOCAB-' + unit.id, 0)['passed' + stage]);
+}
+
 function practiceReady(unit) {
-  return stageComplete(unit, 1) && stageComplete(unit, 2);
+  return stagePassed(unit, 1) && stagePassed(unit, 2);
 }
 
 function openGame(stage) {
-  if (!canLeave() || (stage === 2 && !stageComplete(units[unitIndex], 1))) return;
+  if (!canLeave() || (stage === 2 && !stagePassed(units[unitIndex], 1))) return;
   stopPreview();
   clearPreparation();
   activeExercise = null;
@@ -2182,7 +2450,7 @@ function renderGameMenu(unit) {
   const cards = el('div', 'game-steps');
   for (const stage of [1, 2]) {
     const step = el('div', 'game-step');
-    const locked = stage === 2 && !stageComplete(unit, 1);
+    const locked = stage === 2 && !stagePassed(unit, 1);
     step.append(el('strong', '', stage === 1 ? '1. Điền nghĩa tiếng Việt' : '2. Dịch câu sang tiếng Anh'));
     step.append(pill(locked ? 'Mở sau game 1' : acceptedCount(unit, stage) + '/10 mục hoàn thành',
       stageComplete(unit, stage) ? 'good' : ''));
@@ -2254,7 +2522,7 @@ function renderGame(unit, stage) {
       ? gameButton(2, 'Tiếp tục game 2')
       : button('Mở câu hỏi Part 3', () => showOverview(unitIndex, 'part3'), true));
     footer.append(button('Luyện lại game ' + stage, async () => {
-      if (!window.confirm('Làm lại game ' + stage + ' để tự kiểm tra lại? (Tiến độ câu đã mở vẫn giữ nếu em hoàn thành lại)')) return;
+      if (!window.confirm('Làm lại game ' + stage + ' để tự kiểm tra lại? (Phần ghi âm đã mở vẫn giữ nguyên)')) return;
       await saveGame(unit, stage, []);
     }, false, busy));
   } else {
@@ -2364,7 +2632,7 @@ async function saveGame(unit, stage, answers, preserveScroll = false) {
   const y = preserveScroll ? window.scrollY : 0;
   busy = true;
   try {
-    const persisted = await patchTake('VOCAB-' + unit.id, 0, { ['stage' + stage]: answers }, false);
+    const persisted = await patchTake('VOCAB-' + unit.id, 0, { ['stage' + stage]: answers, ...(stageComplete(unit, stage) ? { ['passed' + stage]: true } : {}) }, false);
     gameDirty = false;
     if (stageComplete(unit, stage)) {
       announce(stage === 1 ? 'Đã hoàn thành game 1. Em có thể sang game 2.' : 'Đã hoàn thành cả hai game. Em có thể ghi âm Part 3.');
